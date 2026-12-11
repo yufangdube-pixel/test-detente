@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14182B">
+<title>Veilleuse</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <section id="accueil">
+    <p class="muted">Veilleuse</p>
+    <h1>Bonsoir.</h1>
+    <p class="muted">Rien à faire ce soir. La lumière baisse toute seule à <span id="evening-label">22:00</span>.</p>
+    <div class="card"><span class="muted">Ce soir</span><strong id="current-sound"></strong></div>
+    <div class="spacer"></div>
+    <button class="btn primary" data-action="start">Lancer la veilleuse</button>
+    <button class="btn" data-go="sons">Changer le son</button>
+    <button class="link" data-go="reglages">Réglages et aide</button>
+  </section>
+
+  <section id="sons" hidden>
+    <button class="link" data-go="accueil">← Retour</button>
+    <h1>Choisis un son</h1>
+    <p class="muted">Tu peux changer quand tu veux. Il n’y a pas de mauvais choix.</p>
+    <ul id="sound-list"></ul>
+    <div class="spacer"></div>
+    <p class="muted">Un proche ou un soignant peut aussi t’offrir un son ou une voix.</p>
+  </section>
+
+  <section id="nuit" hidden>
+    <div class="spacer"></div>
+    <p id="clock"></p>
+    <h1>Tout est calme.</h1>
+    <p class="muted">La lumière s’éteint doucement.</p>
+    <div class="spacer"></div>
+    <button class="link" data-action="stop">Quitter la veilleuse</button>
+  </section>
+
+  <section id="reglages" hidden>
+    <button class="link" data-go="accueil">← Retour</button>
+    <h1>Réglages</h1>
+    <div class="card">
+      <strong>Besoin de parler à quelqu’un ?</strong>
+      <label>Mon contact de confiance<input id="contact" type="text" autocomplete="off"></label>
+      <label>Numéro d’urgence local<input id="emergency" type="tel" autocomplete="off"></label>
+    </div>
+    <label>Soir : la lumière baisse à<input id="evening" type="time"></label>
+    <label>Matin : la lumière monte à<input id="morning" type="time"></label>
+    <label>Durée du son (minutes)<input id="timer" type="number" min="5" max="180" step="5"></label>
+    <p class="muted">Tout reste sur cet appareil. Aucune alerte n’est envoyée à personne.</p>
+  </section>
+</main>
+<script src="js/sounds.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
