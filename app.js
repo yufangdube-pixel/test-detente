@@ -1,5 +1,5 @@
-// Veilleuse : tout reste dans l'appareil (localStorage). Aucun réseau, aucun traceur.
-const KEY = 'veilleuse:v1';
+// Détente : tout reste dans l'appareil (localStorage). Aucun réseau, aucun traceur.
+const KEY = 'detente:v1';
 const DEFAULTS = { sound: SOUNDS[0].id, evening: '22:00', morning: '07:00', timerMin: 45, contact: '', emergency: '' };
 const $ = (s) => document.querySelector(s);
 
@@ -16,7 +16,7 @@ const currentSound = () => SOUNDS.find((s) => s.id === state.sound) || SOUNDS[0]
 // --- Audio. On passe par Web Audio (GainNode) car sur iPhone audio.volume est en lecture seule : le fondu ne marcherait pas autrement.
 const audio = new Audio();
 audio.loop = true;
-let ctx, gain, stopTimer, wakeLock, running = false;
+let ctx, gain, stopTimer, pauseTimer, wakeLock, running = false;
 
 function setupAudio() {
   if (ctx) return;
@@ -38,12 +38,15 @@ function unlockScreen() { try { wakeLock?.release(); } catch {} wakeLock = null;
 
 function endSound() {
   clearTimeout(stopTimer);
+  clearTimeout(pauseTimer);
   if (gain) fade(0, 6);
-  setTimeout(() => audio.pause(), 6200);
+  // On garde la minuterie pour pouvoir l'annuler si la personne relance avant la fin du fondu.
+  pauseTimer = setTimeout(() => audio.pause(), 6200);
 }
 
 // Le premier appui sur le bouton est le geste exigé par le navigateur pour lancer un son.
 async function start() {
+  clearTimeout(pauseTimer); // annule l'arrêt différé d'une session précédente
   setupAudio();
   await ctx.resume();
   audio.src = currentSound().file;
