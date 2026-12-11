@@ -1,4 +1,4 @@
-// Veilleuse : tout reste dans l'appareil (localStorage). Aucun réseau, aucun traceur.
+// Veilleuse : tout reste dans l'appareil (localStorage). Aucun réseau, aucun traceur. principle
 const KEY = 'veilleuse:v1';
 const DEFAULTS = { sound: SOUNDS[0].id, evening: '22:00', morning: '07:00', timerMin: 45, contact: '', emergency: '' };
 const $ = (s) => document.querySelector(s);
