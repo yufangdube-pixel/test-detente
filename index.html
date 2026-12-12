@@ -83,10 +83,10 @@
     </div>
     <div class="card">
       <strong>Besoin de parler à quelqu’un ?</strong>
-      <label>Nom de mon contact de confiance<input id="contact" type="text" autocomplete="off" placeholder="Par exemple : Maman"></label>
-      <label>Son numéro de téléphone<input id="contact-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="418 555 0123"></label>
-      <label>Numéro d’urgence local (facultatif)<input id="emergency" type="tel" inputmode="tel" autocomplete="off"></label>
-      <p class="muted">Avec ces numéros, un bouton « Appeler » apparaît sur l’écran d’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
+      <label>Nom de mon contact de confiance<input id="contact" type="text" maxlength="30" autocomplete="off" placeholder="Par exemple : Maman"><span class="field-msg" id="contact-msg" role="status"></span></label>
+      <label>Son numéro de téléphone<input id="contact-tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="1 (___) ___-____"><span class="field-msg" id="contact-tel-msg" role="status"></span></label>
+      <label>Numéro d’urgence local (facultatif)<input id="emergency" type="tel" inputmode="numeric" autocomplete="off" placeholder="911"><span class="field-msg" id="emergency-msg" role="status"></span></label>
+      <p class="muted">Écris le nom d’une personne que tu connais bien. Les numéros ont 10 chiffres (Canada et États-Unis) ; pour l’urgence, 3 chiffres comme 911 sont aussi acceptés. Avec ces numéros, un bouton « Appeler » apparaît sur l’écran d’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
     </div>
     <label>Soir : l’application s’assombrit à<input id="evening" type="time"></label>
     <label>Matin : elle retrouve sa clarté à<input id="morning" type="time"></label>
@@ -99,6 +99,7 @@
     <p class="muted">Tout reste sur cet appareil. Aucune alerte n’est envoyée à personne.</p>
   </section>
 </main>
+<script src="filtres.js"></script>
 <script src="sounds.js"></script>
 <script src="app.js"></script>
 </body>

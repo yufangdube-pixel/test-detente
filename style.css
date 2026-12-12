@@ -41,6 +41,9 @@ a[hidden]{display:none}
 .status.ok{color:#9FD3A0}
 .status.bad{color:#FF9E8F}
 #validate-sum{text-align:center;font-size:15px}
+/* Message d'erreur sous un champ du contact (nom refusé, numéro incomplet…) */
+.field-msg{color:#FF9E8F;font-size:15px}
+.field-msg:empty{display:none}
 .btn.help{border-color:#F2B66D;color:#F2B66D;background:rgba(242,182,109,.1);padding:0 24px}
 #nuit .aide{align-self:stretch}
 ul{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}

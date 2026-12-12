@@ -17,6 +17,11 @@ function load() {
   if (!THEMES.some((t) => t.id === s.theme)) s.theme = DEFAULTS.theme;
   // Un son qui n'existe plus (ancien nom) revient au son par défaut ; les sons de la personne sont vérifiés plus tard.
   if (!String(s.sound).startsWith('perso-') && !SOUNDS.some((x) => x.id === s.sound)) s.sound = DEFAULTS.sound;
+  // Nom et numéros déjà gardés : on les remet au format actuel ; ce qui n'est pas valable est effacé (filtres.js).
+  s.contact = Filtres.safeName(s.contact);
+  const tel = Filtres.checkTel(s.contactTel, false), urg = Filtres.checkTel(s.emergency, true);
+  s.contactTel = tel.ok ? tel.value : '';
+  s.emergency = urg.ok ? urg.value : '';
   return s;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch { return false; } }
@@ -50,7 +55,7 @@ let cur = 'accueil', prev = 'accueil'; // pour que « Retour » ramène à l'éc
 function show(id) {
   if (id !== cur) { prev = cur; cur = id; }
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== id));
-  if (id !== 'reglages') clearConfirmation();
+  if (id !== 'reglages') { clearConfirmation(); syncFields(); } // ce qui n'a pas été gardé ne reste pas affiché
   syncBar();
   updateVeil();
 }
@@ -99,16 +104,21 @@ function readable(blob) {
   });
 }
 const say = (msg) => { $('#add-msg').textContent = msg; };
+// Un nom de fichier à caractère sexuel n'est jamais affiché : le son s'appelle alors « Mon son ».
+const soundName = (s) => (Filtres.blockedBy(s.name) === 'sexuel' ? 'Mon son' : s.name);
 
 async function addFiles(files) {
   if (!('indexedDB' in window)) { say('Ce navigateur ne peut pas garder des sons ici (navigation privée ?).'); return; }
   const added = [], refused = [];
+  let renamed = false;
   for (const f of files) {
     if (f.size > MAX_MB * 1048576) { refused.push(`${f.name} : trop lourd (${MAX_MB} Mo au maximum)`); continue; }
     if (!(await readable(f))) { refused.push(`${f.name} : ce format n'est pas lu par ton téléphone`); continue; }
+    let name = f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Mon son';
+    if (Filtres.blockedBy(name) === 'sexuel') { name = 'Mon son'; renamed = true; }
     const s = {
       id: 'perso-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      name: f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Mon son',
+      name,
       desc: 'Ajouté par toi',
       blob: f,
       added: Date.now(),
@@ -119,6 +129,7 @@ async function addFiles(files) {
   const parts = [];
   if (added.length === 1) parts.push(`« ${added[0].name} » est ajouté.`);
   else if (added.length > 1) parts.push(`${added.length} sons ajoutés.`);
+  if (renamed) parts.push('Le nom du fichier n’a pas été gardé : le son s’appelle « Mon son ».');
   if (refused.length) parts.push('Non ajouté : ' + refused.join(' ; ') + '.');
   say(parts.join(' '));
   renderSounds();
@@ -253,7 +264,7 @@ function renderSounds() {
     b.className = 'row' + (s.id === state.sound ? ' chosen' : '');
     const info = document.createElement('span');
     const name = document.createElement('strong');
-    name.textContent = s.name; // textContent : le nom d'un fichier ajouté n'est jamais lu comme du code
+    name.textContent = soundName(s); // textContent : le nom d'un fichier ajouté n'est jamais lu comme du code
     const desc = document.createElement('small');
     desc.textContent = s.desc;
     info.append(name, desc);
@@ -282,14 +293,10 @@ function renderSounds() {
   });
 }
 // --- Bouton « Appeler » : un lien tel: vers le contact de confiance. C'est la personne qui appuie ; l'appli ne compose rien toute seule.
-// On ne garde que les chiffres et le « + » : le lien ne peut donc jamais contenir autre chose qu'un numéro.
-function dialable(v) {
-  const n = String(v || '').replace(/[^\d+]/g, '');
-  return /^\+?\d{3,}$/.test(n) ? n : '';
-}
+// Le lien est construit seulement à partir de chiffres (« +1 » et 10 chiffres, ou 3 chiffres pour l'urgence) : il ne peut jamais contenir autre chose qu'un numéro.
 function renderHelp() {
-  const tel = dialable(state.contactTel);
-  const name = String(state.contact || '').trim();
+  const tel = Filtres.dialTel(state.contactTel, false);
+  const name = Filtres.safeName(state.contact);
   document.querySelectorAll('.help-contact').forEach((a) => {
     if (tel) {
       a.href = 'tel:' + tel;
@@ -301,7 +308,7 @@ function renderHelp() {
       a.textContent = 'Ajouter un contact de confiance';
     }
   });
-  const urg = dialable(state.emergency);
+  const urg = Filtres.dialTel(state.emergency, true);
   document.querySelectorAll('.help-urgence').forEach((a) => {
     if (urg) {
       a.href = 'tel:' + urg;
@@ -315,7 +322,7 @@ function renderHelp() {
   });
 }
 function render() {
-  $('#current-sound').textContent = currentSound().name;
+  $('#current-sound').textContent = soundName(currentSound());
   $('#evening-label').textContent = state.evening;
   renderSounds();
   renderHelp();
@@ -324,32 +331,72 @@ function render() {
 
 // --- Réglages : chaque champ est enregistré dès qu'il change
 const fields = { evening: 'evening', morning: 'morning', timer: 'timerMin', fade: 'fadeIn', contact: 'contact', 'contact-tel': 'contactTel', emergency: 'emergency' };
+// Les champs « contact », « contact-tel » et « emergency » ont un message d'erreur à eux (<span id="…-msg">).
+const checked = { contact: (v) => Filtres.checkName(v), contactTel: (v) => Filtres.checkTel(v, false), emergency: (v) => Filtres.checkTel(v, true) };
+function fieldMsg(id, text) { const m = $('#' + id + '-msg'); if (m) m.textContent = text || ''; }
+// Enregistre un champ. Retourne '' si tout va bien, sinon le message d'erreur : la valeur refusée n'entre jamais dans les réglages
+// (l'ancienne valeur reste), mais le texte écrit reste affiché pour que la personne puisse le corriger.
 function commitField(id, key) {
   const el = $('#' + id);
+  if (checked[key]) {
+    const r = checked[key](el.value);
+    fieldMsg(id, r.ok ? '' : r.message);
+    if (!r.ok) return r.message;
+    state[key] = r.value;
+    el.value = r.value;
+    return '';
+  }
   const lim = LIMITS[key];
   state[key] = lim ? Math.min(lim[1], Math.max(lim[0], Number(el.value) || DEFAULTS[key])) : el.value;
   if (lim) el.value = state[key];
+  return '';
+}
+// Remet chaque champ à ce qui est vraiment enregistré et efface les messages d'erreur.
+function syncFields() {
+  for (const [id, key] of Object.entries(fields)) { const el = $('#' + id); el.value = state[key]; el.dataset.prev = el.value; fieldMsg(id, ''); }
 }
 function clearConfirmation() { $('#validate-msg').textContent = ''; $('#validate-msg').className = 'status'; $('#validate-sum').textContent = ''; }
+syncFields();
 for (const [id, key] of Object.entries(fields)) {
-  $('#' + id).value = state[key];
   $('#' + id).addEventListener('change', () => { commitField(id, key); save(); render(); clearConfirmation(); });
+}
+// Numéros : le champ se met en forme pendant la saisie, « 1 (418) 555-0123 », et n'accepte que des chiffres.
+for (const id of ['contact-tel', 'emergency']) {
+  const el = $('#' + id), short = id === 'emergency';
+  el.dataset.prev = el.value;
+  el.addEventListener('input', () => {
+    const d = Filtres.telDigits(el.value);
+    if (d.length > 10) { // un 11e chiffre, ou un numéro collé trop long : on garde ce qui était là
+      el.value = el.dataset.prev;
+      fieldMsg(id, Filtres.MSG_LONG);
+      return;
+    }
+    el.value = Filtres.fmtTel(d, short);
+    el.dataset.prev = el.value;
+    fieldMsg(id, '');
+    clearConfirmation();
+  });
 }
 // Bouton « Valider » : reprend toutes les valeurs, les enregistre, puis RELIT ce qui est vraiment gardé avant d'affirmer que c'est fait.
 $('#validate').addEventListener('click', () => {
   document.activeElement?.blur?.();
-  for (const [id, key] of Object.entries(fields)) commitField(id, key);
+  const problems = [];
+  for (const [id, key] of Object.entries(fields)) { const p = commitField(id, key); if (p) problems.push(id); }
   save();
   let kept = false;
   try { kept = JSON.stringify(JSON.parse(localStorage.getItem(KEY))) === JSON.stringify(state); } catch {}
   render();
   const msg = $('#validate-msg');
-  msg.className = 'status ' + (kept ? 'ok' : 'bad');
-  msg.textContent = kept ? '✓ Réglages enregistrés.' : 'Les réglages n’ont pas pu être enregistrés (espace du téléphone plein ou bloqué).';
+  // ✓ seulement si tout est bien gardé ET qu'aucun champ n'a été refusé
+  msg.className = 'status ' + (kept && !problems.length ? 'ok' : 'bad');
+  msg.textContent = !kept ? 'Les réglages n’ont pas pu être enregistrés (espace du téléphone plein ou bloqué).'
+    : problems.length ? 'Presque : un champ est à corriger (écrit en rouge). Le reste est enregistré.'
+    : '✓ Réglages enregistrés.';
   const theme = THEMES.find((t) => t.id === state.theme)?.name;
   $('#validate-sum').textContent = kept
     ? `Thème ${theme} · soir ${state.evening} · matin ${state.morning} · son ${state.timerMin} min · montée ${state.fadeIn} s` + (state.contact ? ` · contact ${state.contact}` : '')
     : '';
+  if (problems.length) $('#' + problems[0] + '-msg').scrollIntoView?.({ block: 'center' });
 });
 
 $('#add-sound').addEventListener('click', () => $('#sound-file').click());

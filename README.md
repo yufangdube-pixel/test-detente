@@ -3,11 +3,37 @@
 Application web installable (PWA) : un son doux avec fondu, un écran de nuit, des réglages.
 Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
+## Où j’en suis (note pour reprendre plus tard)
+
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v14`.
+
+**Fait et vérifié sur ordinateur (navigateur simulé)**
+- Les 5 écrans : accueil, choix du son, écran de nuit, numéros d’aide, réglages.
+- 5 sons fabriqués (sans droit d’auteur) + les sons ajoutés par la personne ; fondu d’entrée lent, fondu de sortie ; minuterie.
+- 3 thèmes sombres ; l’écran de nuit s’assombrit tout seul ; mode soir/matin quand l’application est ouverte.
+- Boutons d’aide : contact de confiance, numéro d’urgence, page des numéros du Québec (911, 988, 811, Jeunesse J’écoute).
+- Filtre sur le nom du contact (mots à caractère sexuel, « inconnu », « quelqu’un »…) et numéros au format `1 (418) 555-0123`, chiffres seulement.
+- Bouton « Valider » qui relit ce qui est vraiment enregistré avant de dire que c’est fait.
+- Politique de sécurité de la page (CSP), licence « tous droits réservés » au nom de DIYu.
+
+**Pas encore fait**
+1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur.
+2. Choisir le nom définitif, puis les icônes définitives.
+3. Écrire le texte de consentement et un petit guide pour les proches et les soignants.
+4. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale).
+5. Vérifier si le nom choisi est libre (marque, autres applications).
+6. Tester avec de vrais testeurs, par petits groupes.
+
+**Par quoi reprendre :** le point 1 (un test sur ton téléphone), puis le point 2 (le nom).
+
+Les vérifications automatiques ont été faites pendant la séance de travail ; elles ne sont pas conservées dans ce dépôt.
+
 ## Fichiers (tous au même niveau, à la racine du dépôt)
 
     index.html            5 écrans (accueil, sons, nuit, réglages, numéros d’aide), un seul visible à la fois
     style.css             trois thèmes sombres (variables CSS)
     theme.js              applique le thème choisi avant l’affichage
+    filtres.js            filtre des noms (mots refusés) et format des numéros de téléphone
     app.js                navigation, audio avec fondu, minuterie, écran allumé, réglages
     sounds.js             liste des sons (ajoute une ligne par son)
     sw.js                 service worker : cache de l’application
@@ -19,6 +45,7 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
     bruit-brun.wav        d'auteur) et faits pour boucler sans coupure.
     vagues.wav
     pluie.wav
+    LICENSE               licence (tous droits réservés)
     README.md             ce fichier
 
 ## Lancer en local
@@ -34,22 +61,25 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Le fondu d'entrée est exponentiel, pas linéaire : l'oreille entend le volume de façon logarithmique, et un fondu linéaire a l'air de « partir d'un coup ». Durée réglable dans les réglages (30 s par défaut). Constantes en haut de `app.js` : `LEVEL`, `FLOOR`, `FADE_QUIT`, `FADE_END`.
 - Sons ajoutés par la personne : écran « Changer le son » > « Ajouter un de mes sons ». Les fichiers sont gardés dans l'appareil (IndexedDB), 40 Mo au maximum chacun, jamais envoyés ailleurs. Effacer les données du site les efface aussi.
 - Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème dans `style.css`. L'écran de nuit est encore plus sombre dans chaque thème.
-- Bouton « Appeler » (accueil et écran de nuit), à part du reste : séparé par un trait et d’une couleur fixe, qui ne change pas avec le thème. C’est un simple lien `tel:` vers le contact de confiance saisi dans les réglages. Seuls les chiffres et le « + » sont gardés. L'appli ne compose jamais rien toute seule ; sur iPhone, le téléphone demande une confirmation avant d'appeler.
+- Boutons d’aide (accueil et écran de nuit), à part du reste et d’une couleur fixe qui ne change pas avec le thème : « Appeler » le contact de confiance, « Appeler le numéro d’urgence », et un lien vers la page des numéros d’aide. Ce sont de simples liens `tel:` : l’appli ne compose jamais rien toute seule ; sur iPhone, le téléphone demande une confirmation avant d’appeler.
+- Numéros de téléphone : Canada et États-Unis seulement. Le champ n’accepte que des chiffres et s’écrit tout seul « 1 (418) 555-0123 » ; il faut 10 chiffres (pour le numéro d’urgence, 3 chiffres comme 911 sont aussi permis). Le lien `tel:` est fabriqué à partir de ces chiffres seulement (`+1` et 10 chiffres), il ne peut rien contenir d’autre. Pour accepter d’autres pays, il faut changer `telDigits`, `fmtTel`, `checkTel` et `dialTel` dans `filtres.js`.
+- Filtre des noms (`filtres.js`) : le nom du contact est refusé s’il contient un mot à caractère sexuel ou un mot qui désigne une personne inconnue (« inconnu », « quelqu’un », « personne »…), même avec des accents, des majuscules, des chiffres à la place des lettres (s@lope) ou des lettres espacées (p.u.t.e). Seuls les lettres, chiffres, espace, apostrophe, point, trait d’union et parenthèses sont gardés ; 30 caractères au plus. Le même filtre cache un nom de fichier sonore à caractère sexuel (le son s’appelle alors « Mon son »). **Limite :** une liste de mots ne peut pas savoir qui est une personne « inconnue » ni attraper toutes les façons d’écrire un mot ; de rares vrais prénoms peuvent être refusés (par exemple « Dick »). Pour ajouter ou retirer un mot, modifie les listes `SEXUEL` et `INCONNU` en haut de `filtres.js`.
+- Numéros d’aide (page à part) : 911, 988 (appel ou texto), 811 option 2 (Info-Social) et Jeunesse, J’écoute. Vérifiés en décembre 2026 sur Canada.ca et Québec.ca ; à revérifier de temps en temps. Ce sont des numéros du Québec.
+- Soir et Matin : quand l’application est ouverte, un voile noir l’assombrit à l’heure du soir (jusqu’à 30 % de moins) et elle retrouve sa clarté à l’heure du matin. Elle ne peut pas changer la luminosité du téléphone et ne s’ouvre pas toute seule. L’écran de nuit s’assombrit de lui-même après 30 secondes ; un toucher le réveille un moment.
 - L’audio n’est pas mis en cache hors ligne : l’appli s’ouvre sans réseau, mais le son ne joue pas.
-- Les réglages « Soir » et « Matin » sont seulement enregistrés : ils ne déclenchent rien pour l’instant.
 
 ## Sécurité
 
 - La page porte une politique de sécurité (CSP, balise `<meta>` dans `index.html`) : seuls les fichiers du site lui-même peuvent s'exécuter ou se charger, rien d'extérieur (`default-src 'none'`). Conséquence : **pas de script ni de style écrit dans le HTML** (`<script>…</script>`, `style="…"`), et toute ressource externe sera bloquée. Mets le code dans un fichier à part.
 - Aucune bibliothèque tierce, aucun appel réseau, aucun cookie. Les textes saisis sont toujours affichés avec `textContent`, jamais `innerHTML`.
+- Un nom ou un numéro déjà enregistré qui ne respecte pas les règles (ancienne version, données modifiées à la main) est corrigé ou effacé au chargement.
 
 ## Pour la suite
 
-1. Reformuler les textes de l’accueil et de l’écran de nuit qui disent que la lumière baisse toute seule, ou faire réellement baisser la luminosité.
-2. Des sons enregistrés (vraie pluie, feu de bois…) en plus des sons fabriqués : mets le fichier à côté des autres et ajoute une ligne dans sounds.js. Vérifie la licence.
-3. Le soir « tout seul » : automatisation du téléphone (Raccourcis iPhone, Routines Android) qui ouvre l’appli.
-4. Cache hors ligne de l’audio.
-5. Icônes définitives, puis tests avec de vrais testeurs.
+1. Des sons enregistrés (vraie pluie, feu de bois…) en plus des sons fabriqués : mets le fichier à côté des autres et ajoute une ligne dans sounds.js. Vérifie la licence.
+2. Le soir « tout seul » : automatisation du téléphone (Raccourcis iPhone, Routines Android) qui ouvre l’appli.
+3. Cache hors ligne de l’audio.
+4. Icônes définitives, puis tests avec de vrais testeurs.
 
 ## Changer le nom plus tard
 
@@ -63,7 +93,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v13` devient `detente-v14`), sinon les téléphones gardent l’ancienne version.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v14` devient `detente-v15`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 
