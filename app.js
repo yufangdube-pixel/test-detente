@@ -341,23 +341,29 @@ let firstBad = null;
 function warn(ids) {
   const dlg = $('#popup'), ul = $('#popup-list');
   ul.replaceChildren();
+  const one = ids.length === 1; // un seul champ : le titre le nomme ; plusieurs : la liste les nomme
+  $('#popup-title').textContent = one ? `Le champ « ${LABELS[ids[0]] || ids[0]} » est incorrect.` : 'Certains champs ne sont pas remplis correctement.';
   ids.forEach((id) => {
-    const li = document.createElement('li'), name = document.createElement('strong'), why = document.createElement('span');
-    name.textContent = LABELS[id] || id;
+    const li = document.createElement('li'), why = document.createElement('span');
     why.textContent = $('#' + id + '-msg').textContent;
-    li.append(name, why);
+    if (!one) { const name = document.createElement('strong'); name.textContent = LABELS[id] || id; li.append(name); }
+    li.append(why);
     ul.append(li);
   });
   firstBad = ids[0];
   if (dlg.open) return; // déjà ouverte : la liste est simplement mise à jour
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
 }
+// Le focus revient dans le premier champ à corriger. Un « blur » puis un « focus » : sans cela, Chrome laisse parfois le champ muet
+// après la fermeture de la fenêtre (le champ semble actif mais la frappe suivante est perdue).
+function refocus() { const el = $('#' + firstBad); el?.blur(); el?.focus(); }
 function closeWarn() {
   const dlg = $('#popup');
-  if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); $('#' + firstBad)?.focus(); }
+  if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+  refocus();
 }
 $('#popup-ok').addEventListener('click', closeWarn);
-$('#popup').addEventListener('close', () => $('#' + firstBad)?.focus());
+$('#popup').addEventListener('close', refocus); // touche Échap
 
 // Enregistre un champ. Retourne '' si tout va bien, sinon le message d'erreur : la valeur refusée n'entre jamais dans les réglages
 // (l'ancienne valeur reste), mais le texte écrit reste affiché pour que la personne puisse le corriger.
@@ -385,16 +391,18 @@ syncFields();
 for (const [id, key] of Object.entries(fields)) {
   $('#' + id).addEventListener('change', () => { const p = commitField(id, key); save(); render(); clearConfirmation(); if (p) warn([id]); });
 }
-// Nom : seulement des lettres (avec accents), des espaces et le trait d'union. Un chiffre ou un symbole tapé disparaît aussitôt, avec une explication.
+// Nom : seulement des lettres (avec accents), des espaces et le trait d'union. Un chiffre ou un symbole tapé disparaît aussitôt, et la fenêtre d’avertissement s’ouvre.
 $('#contact').addEventListener('input', (e) => {
   const el = e.target, raw = el.value, cleaned = Filtres.cleanName(raw);
-  fieldMsg('contact', Filtres.hasForbidden(raw) ? Filtres.MSG_CHARS : '');
+  const forbidden = Filtres.hasForbidden(raw);
+  fieldMsg('contact', forbidden ? Filtres.MSG_CHARS : '');
   if (cleaned === raw) return;
   const pos = el.selectionStart ?? raw.length;
   const caret = Filtres.cleanName(raw.slice(0, pos)).length; // le curseur reste là où la personne écrivait
   el.value = cleaned;
   el.setSelectionRange?.(caret, caret);
   clearConfirmation();
+  if (forbidden) warn(['contact']); // un chiffre ou un symbole : la fenêtre explique que le champ est incorrect
 });
 // Numéros : le champ se met en forme pendant la saisie, « 1 (418) 555-0123 », et n'accepte que des chiffres.
 for (const id of ['contact-tel', 'emergency']) {
