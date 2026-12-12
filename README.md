@@ -63,7 +63,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v8` devient `detente-v9`), sinon les téléphones gardent l’ancienne version.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v10` devient `detente-v11`), sinon les téléphones gardent l’ancienne version.
 
 ## Règles du projet
 

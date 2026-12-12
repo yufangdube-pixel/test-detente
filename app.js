@@ -49,6 +49,7 @@ function renderThemes() {
 function show(id) {
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== id));
   syncBar();
+  updateVeil();
 }
 
 // --- Sons ajoutés par la personne : gardés dans l'appareil (IndexedDB), jamais envoyés ailleurs.
@@ -186,6 +187,8 @@ async function start() {
   // À la fin de la durée : le son s'éteint en fondu, l'écran peut s'éteindre, on reste sur l'écran sombre.
   stopTimer = setTimeout(() => { endSound(FADE_END); unlockScreen(); running = false; }, state.timerMin * 60000);
   await lockScreen();
+  nightSince = performance.now() / 1000;
+  $('#night-note').textContent = `Le son s’arrêtera doucement dans ${state.timerMin} minutes.`;
   show('nuit');
   tick();
 }
@@ -198,6 +201,43 @@ document.addEventListener('visibilitychange', () => {
 // --- Horloge de l'écran de nuit
 function tick() { $('#clock').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 setInterval(tick, 20000);
+
+// --- Assombrir l'écran : ce que l'application peut vraiment faire.
+// Une page web ne peut pas régler la luminosité du téléphone. Elle peut poser un voile noir sur sa propre page :
+//  1. Mode soir : à l'heure du soir, l'application s'assombrit ; à l'heure du matin, elle retrouve sa clarté (elle doit être ouverte).
+//  2. Écran de nuit : l'écran s'assombrit doucement ; toucher l'écran le réveille un moment.
+const EVENING_MIN = 0.7;  // luminosité de l'application la nuit (1 = normale). Pas moins : le texte discret doit rester lisible.
+const EVENING_RAMP = 30;  // minutes pour passer de la lumière normale à celle du soir, et inversement
+const NIGHT_HOLD = 30;    // secondes avant que l'écran de nuit commence à s'assombrir
+const NIGHT_RAMP = 150;   // secondes pour atteindre son niveau le plus bas
+const NIGHT_MIN = 0.12;
+const NIGHT_WAKE = 0.5;   // luminosité juste après un toucher
+const mix = (a, b, x) => a + (b - a) * Math.min(1, Math.max(0, x));
+const minutesOf = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
+
+// Luminosité de l'application selon l'heure (nowMin = minutes depuis minuit), entre l'heure du soir (eve) et celle du matin (mor).
+function eveningFactor(nowMin, eve, mor) {
+  if (eve == null || mor == null) return 1;
+  const len = (mor - eve + 1440) % 1440;            // durée de la nuit, en minutes
+  if (len === 0) return 1;
+  const dist = (nowMin - eve + 1440) % 1440;        // minutes écoulées depuis l'heure du soir
+  if (dist < len) return mix(1, EVENING_MIN, dist / EVENING_RAMP);
+  return mix(mix(1, EVENING_MIN, len / EVENING_RAMP), 1, (dist - len) / EVENING_RAMP);
+}
+// Luminosité de l'écran de nuit, secondes après son ouverture (ou après le dernier toucher).
+function nightFactor(sec) { return sec < NIGHT_HOLD ? 1 : mix(1, NIGHT_MIN, (sec - NIGHT_HOLD) / NIGHT_RAMP); }
+
+let nightSince = 0;
+function updateVeil(now = new Date()) {
+  let b = eveningFactor(now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60, minutesOf(state.evening), minutesOf(state.morning));
+  if (!$('#nuit').hidden) b *= nightFactor(performance.now() / 1000 - nightSince);
+  document.documentElement.style.setProperty('--veil', (1 - b).toFixed(3));
+}
+setInterval(updateVeil, 2000);
+$('#nuit').addEventListener('pointerdown', () => {
+  nightSince = performance.now() / 1000 - NIGHT_HOLD - ((1 - NIGHT_WAKE) / (1 - NIGHT_MIN)) * NIGHT_RAMP;
+  updateVeil();
+});
 
 // --- Affichage
 function renderSounds() {
@@ -260,8 +300,15 @@ function renderHelp() {
   });
   const urg = dialable(state.emergency);
   document.querySelectorAll('.help-urgence').forEach((a) => {
-    a.hidden = !urg;
-    if (urg) { a.href = 'tel:' + urg; a.textContent = 'Appeler le numéro d’urgence'; }
+    if (urg) {
+      a.href = 'tel:' + urg;
+      delete a.dataset.go;
+      a.textContent = 'Appeler le numéro d’urgence';
+    } else { // pas encore de numéro : le lien mène aux réglages
+      a.href = '#reglages';
+      a.dataset.go = 'reglages';
+      a.textContent = 'Ajouter un numéro d’urgence';
+    }
   });
 }
 function render() {
@@ -269,6 +316,7 @@ function render() {
   $('#evening-label').textContent = state.evening;
   renderSounds();
   renderHelp();
+  updateVeil();
 }
 
 // --- Réglages : chaque champ est enregistré dès qu'il change
@@ -300,6 +348,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.action === 'stop') stop();
 });
 
+document.querySelectorAll('.year').forEach((e) => { e.textContent = new Date().getFullYear(); }); // année du droit d'auteur : toujours l'année en cours
 applyTheme();
 renderThemes();
 render();

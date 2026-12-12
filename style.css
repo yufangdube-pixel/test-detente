@@ -22,9 +22,18 @@ p{margin:0}.muted{color:var(--muted)}.spacer{flex:1}
 a.btn,a.link{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-align:center}
 a.btn{text-decoration:none}
 a[hidden]{display:none}
-/* Le bouton d'aide est à part : séparé du reste par un trait, et d'une couleur fixe qui ne change pas avec le thème,
+/* Le bouton d'aide a une couleur fixe qui ne change pas avec le thème,
    pour qu'on le reconnaisse toujours au même endroit et du même coup d'œil. */
-.aide{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+.aide{display:flex;flex-direction:column;gap:8px;margin-top:8px;position:relative;z-index:2}
+/* Voile noir posé sur la page pour l'assombrir (mode soir, écran de nuit). Le bloc d'aide est au-dessus : il reste toujours bien visible. */
+#veil{position:fixed;inset:0;background:#000;opacity:var(--veil,0);pointer-events:none;z-index:1;transition:opacity 1.5s linear}
+/* Liste repliable des numéros d'aide */
+.numeros{display:flex;flex-direction:column;gap:8px}
+.numeros summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:underline;cursor:pointer}
+.numeros[open] summary{margin-bottom:4px}
+.numeros a{display:flex;flex-direction:column;gap:2px;min-height:48px;box-sizing:border-box;padding:12px 16px;margin-top:8px;border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}
+.numeros a small{color:var(--muted);font-size:15px}
+.copyright{text-align:center;font-size:14px}
 .btn.help{border-color:#F2B66D;color:#F2B66D;background:rgba(242,182,109,.1);padding:0 24px}
 #nuit .aide{align-self:stretch}
 ul{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}

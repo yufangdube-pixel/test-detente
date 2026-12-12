@@ -12,11 +12,12 @@
 <script src="theme.js"></script>
 </head>
 <body>
+<div id="veil" aria-hidden="true"></div>
 <main>
   <section id="accueil">
     <p class="muted">Détente</p>
     <h1>Bonsoir.</h1>
-    <p class="muted">Rien à faire ce soir. La lumière baisse toute seule à <span id="evening-label">22:00</span>.</p>
+    <p class="muted">Rien à faire ce soir. Quand elle est ouverte, l’application s’assombrit à <span id="evening-label">22:00</span>.</p>
     <div class="card"><span class="muted">Ce soir</span><strong id="current-sound"></strong></div>
     <p class="muted" id="home-msg" role="status"></p>
     <div class="spacer"></div>
@@ -24,9 +25,17 @@
     <button class="btn" data-go="sons">Changer le son</button>
     <div class="aide">
       <a class="btn help help-contact"></a>
-      <a class="link help-urgence" hidden></a>
+      <a class="link help-urgence"></a>
+      <details class="numeros">
+        <summary>Autres numéros d’aide</summary>
+        <a href="tel:988"><span>Appeler le 988</span><small>Écoute en cas de crise de suicide · 24 h sur 24 · aussi par texto</small></a>
+        <a href="tel:811"><span>Appeler le 811, puis choisir l’option 2</span><small>Info-Social : parler à un intervenant psychosocial · 24 h sur 24</small></a>
+        <a href="tel:18006686868"><span>Appeler Jeunesse, J’écoute</span><small>1 800 668-6868 · de 5 à 29 ans · 24 h sur 24 · texto : PARLER au 686868</small></a>
+        <a href="tel:911"><span>Appeler le 911</span><small>Danger immédiat</small></a>
+      </details>
     </div>
     <button class="link" data-go="reglages">Réglages</button>
+    <p class="muted copyright">© <span class="year"></span> Détente. Tous droits réservés.</p>
   </section>
 
   <section id="sons" hidden>
@@ -45,11 +54,19 @@
     <div class="spacer"></div>
     <p id="clock"></p>
     <h1>Tout est calme.</h1>
-    <p class="muted">La lumière s’éteint doucement.</p>
+    <p class="muted">L’écran s’assombrit doucement. Touche-le pour le réveiller.</p>
+    <p class="muted" id="night-note"></p>
     <div class="spacer"></div>
     <div class="aide">
       <a class="btn help help-contact"></a>
-      <a class="link help-urgence" hidden></a>
+      <a class="link help-urgence"></a>
+      <details class="numeros">
+        <summary>Autres numéros d’aide</summary>
+        <a href="tel:988"><span>Appeler le 988</span><small>Écoute en cas de crise de suicide · 24 h sur 24 · aussi par texto</small></a>
+        <a href="tel:811"><span>Appeler le 811, puis choisir l’option 2</span><small>Info-Social : parler à un intervenant psychosocial · 24 h sur 24</small></a>
+        <a href="tel:18006686868"><span>Appeler Jeunesse, J’écoute</span><small>1 800 668-6868 · de 5 à 29 ans · 24 h sur 24 · texto : PARLER au 686868</small></a>
+        <a href="tel:911"><span>Appeler le 911</span><small>Danger immédiat</small></a>
+      </details>
     </div>
     <button class="link" data-action="stop">Quitter</button>
   </section>
@@ -68,8 +85,9 @@
       <label>Numéro d’urgence local (facultatif)<input id="emergency" type="tel" inputmode="tel" autocomplete="off"></label>
       <p class="muted">Avec ces numéros, un bouton « Appeler » apparaît sur l’écran d’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
     </div>
-    <label>Soir : la lumière baisse à<input id="evening" type="time"></label>
-    <label>Matin : la lumière monte à<input id="morning" type="time"></label>
+    <label>Soir : l’application s’assombrit à<input id="evening" type="time"></label>
+    <label>Matin : elle retrouve sa clarté à<input id="morning" type="time"></label>
+    <p class="muted">Cela ne change pas la luminosité du téléphone, seulement celle de l’application, et seulement quand elle est ouverte. Pour qu’elle s’ouvre toute seule le soir, utilise une automatisation du téléphone (Raccourcis sur iPhone, Routines sur Android).</p>
     <label>Durée du son (minutes)<input id="timer" type="number" min="5" max="180" step="5"></label>
     <label>Montée du son au début (secondes)<input id="fade" type="number" min="5" max="120" step="5"></label>
     <p class="muted">Tout reste sur cet appareil. Aucune alerte n’est envoyée à personne.</p>
