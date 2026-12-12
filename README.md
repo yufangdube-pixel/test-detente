@@ -5,7 +5,7 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v14`.
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v15`.
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 5 écrans : accueil, choix du son, écran de nuit, numéros d’aide, réglages.
@@ -13,7 +13,7 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 - 3 thèmes sombres ; l’écran de nuit s’assombrit tout seul ; mode soir/matin quand l’application est ouverte.
 - Boutons d’aide : contact de confiance, numéro d’urgence, page des numéros du Québec (911, 988, 811, Jeunesse J’écoute).
 - Filtre sur le nom du contact (mots à caractère sexuel, « inconnu », « quelqu’un »…) et numéros au format `1 (418) 555-0123`, chiffres seulement.
-- Bouton « Valider » qui relit ce qui est vraiment enregistré avant de dire que c’est fait.
+- Bouton « Valider » qui relit ce qui est vraiment enregistré avant de dire que c’est fait. Quand un champ est mal rempli, une fenêtre le dit (« Certains champs ne sont pas remplis correctement ») et nomme le champ.
 - Politique de sécurité de la page (CSP), licence « tous droits réservés » au nom de DIYu.
 
 **Pas encore fait**
@@ -63,7 +63,7 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème dans `style.css`. L'écran de nuit est encore plus sombre dans chaque thème.
 - Boutons d’aide (accueil et écran de nuit), à part du reste et d’une couleur fixe qui ne change pas avec le thème : « Appeler » le contact de confiance, « Appeler le numéro d’urgence », et un lien vers la page des numéros d’aide. Ce sont de simples liens `tel:` : l’appli ne compose jamais rien toute seule ; sur iPhone, le téléphone demande une confirmation avant d’appeler.
 - Numéros de téléphone : Canada et États-Unis seulement. Le champ n’accepte que des chiffres et s’écrit tout seul « 1 (418) 555-0123 » ; il faut 10 chiffres (pour le numéro d’urgence, 3 chiffres comme 911 sont aussi permis). Le lien `tel:` est fabriqué à partir de ces chiffres seulement (`+1` et 10 chiffres), il ne peut rien contenir d’autre. Pour accepter d’autres pays, il faut changer `telDigits`, `fmtTel`, `checkTel` et `dialTel` dans `filtres.js`.
-- Filtre des noms (`filtres.js`) : le nom du contact est refusé s’il contient un mot à caractère sexuel ou un mot qui désigne une personne inconnue (« inconnu », « quelqu’un », « personne »…), même avec des accents, des majuscules, des chiffres à la place des lettres (s@lope) ou des lettres espacées (p.u.t.e). Seuls les lettres, chiffres, espace, apostrophe, point, trait d’union et parenthèses sont gardés ; 30 caractères au plus. Le même filtre cache un nom de fichier sonore à caractère sexuel (le son s’appelle alors « Mon son »). **Limite :** une liste de mots ne peut pas savoir qui est une personne « inconnue » ni attraper toutes les façons d’écrire un mot ; de rares vrais prénoms peuvent être refusés (par exemple « Dick »). Pour ajouter ou retirer un mot, modifie les listes `SEXUEL` et `INCONNU` en haut de `filtres.js`.
+- Filtre des noms (`filtres.js`) : le nom du contact est refusé s’il contient un mot à caractère sexuel ou un mot qui désigne une personne inconnue (« inconnu », « quelqu’un », « personne »…), même avec des accents, des majuscules, des chiffres à la place des lettres (s@lope) ou des lettres espacées (p.u.t.e). Seuls les lettres, chiffres, espace, apostrophe, point, trait d’union et parenthèses sont gardés ; 30 caractères au plus. Quand un champ est refusé, un message rouge apparaît sous lui et une fenêtre (`<dialog id="popup">`) s’ouvre ; « Corriger » ou Échap la ferme et ramène dans le champ. Le même filtre cache un nom de fichier sonore à caractère sexuel (le son s’appelle alors « Mon son »). **Limite :** une liste de mots ne peut pas savoir qui est une personne « inconnue » ni attraper toutes les façons d’écrire un mot ; de rares vrais prénoms peuvent être refusés (par exemple « Dick »). Pour ajouter ou retirer un mot, modifie les listes `SEXUEL` et `INCONNU` en haut de `filtres.js`.
 - Numéros d’aide (page à part) : 911, 988 (appel ou texto), 811 option 2 (Info-Social) et Jeunesse, J’écoute. Vérifiés en décembre 2026 sur Canada.ca et Québec.ca ; à revérifier de temps en temps. Ce sont des numéros du Québec.
 - Soir et Matin : quand l’application est ouverte, un voile noir l’assombrit à l’heure du soir (jusqu’à 30 % de moins) et elle retrouve sa clarté à l’heure du matin. Elle ne peut pas changer la luminosité du téléphone et ne s’ouvre pas toute seule. L’écran de nuit s’assombrit de lui-même après 30 secondes ; un toucher le réveille un moment.
 - L’audio n’est pas mis en cache hors ligne : l’appli s’ouvre sans réseau, mais le son ne joue pas.
@@ -93,7 +93,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v14` devient `detente-v15`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v15` devient `detente-v16`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 

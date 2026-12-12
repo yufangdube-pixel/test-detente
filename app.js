@@ -334,6 +334,31 @@ const fields = { evening: 'evening', morning: 'morning', timer: 'timerMin', fade
 // Les champs « contact », « contact-tel » et « emergency » ont un message d'erreur à eux (<span id="…-msg">).
 const checked = { contact: (v) => Filtres.checkName(v), contactTel: (v) => Filtres.checkTel(v, false), emergency: (v) => Filtres.checkTel(v, true) };
 function fieldMsg(id, text) { const m = $('#' + id + '-msg'); if (m) m.textContent = text || ''; }
+// Fenêtre d'avertissement : s'ouvre quand un champ est mal rempli et dit lequel, et pourquoi.
+// Le bouton « Corriger » (ou la touche Échap) la ferme et ramène dans le premier champ à corriger.
+const LABELS = { contact: 'Nom du contact', 'contact-tel': 'Numéro du contact', emergency: 'Numéro d’urgence' };
+let firstBad = null;
+function warn(ids) {
+  const dlg = $('#popup'), ul = $('#popup-list');
+  ul.replaceChildren();
+  ids.forEach((id) => {
+    const li = document.createElement('li'), name = document.createElement('strong'), why = document.createElement('span');
+    name.textContent = LABELS[id] || id;
+    why.textContent = $('#' + id + '-msg').textContent;
+    li.append(name, why);
+    ul.append(li);
+  });
+  firstBad = ids[0];
+  if (dlg.open) return; // déjà ouverte : la liste est simplement mise à jour
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+}
+function closeWarn() {
+  const dlg = $('#popup');
+  if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); $('#' + firstBad)?.focus(); }
+}
+$('#popup-ok').addEventListener('click', closeWarn);
+$('#popup').addEventListener('close', () => $('#' + firstBad)?.focus());
+
 // Enregistre un champ. Retourne '' si tout va bien, sinon le message d'erreur : la valeur refusée n'entre jamais dans les réglages
 // (l'ancienne valeur reste), mais le texte écrit reste affiché pour que la personne puisse le corriger.
 function commitField(id, key) {
@@ -358,7 +383,7 @@ function syncFields() {
 function clearConfirmation() { $('#validate-msg').textContent = ''; $('#validate-msg').className = 'status'; $('#validate-sum').textContent = ''; }
 syncFields();
 for (const [id, key] of Object.entries(fields)) {
-  $('#' + id).addEventListener('change', () => { commitField(id, key); save(); render(); clearConfirmation(); });
+  $('#' + id).addEventListener('change', () => { const p = commitField(id, key); save(); render(); clearConfirmation(); if (p) warn([id]); });
 }
 // Numéros : le champ se met en forme pendant la saisie, « 1 (418) 555-0123 », et n'accepte que des chiffres.
 for (const id of ['contact-tel', 'emergency']) {
@@ -396,7 +421,7 @@ $('#validate').addEventListener('click', () => {
   $('#validate-sum').textContent = kept
     ? `Thème ${theme} · soir ${state.evening} · matin ${state.morning} · son ${state.timerMin} min · montée ${state.fadeIn} s` + (state.contact ? ` · contact ${state.contact}` : '')
     : '';
-  if (problems.length) $('#' + problems[0] + '-msg').scrollIntoView?.({ block: 'center' });
+  if (problems.length) warn(problems);
 });
 
 $('#add-sound').addEventListener('click', () => $('#sound-file').click());
