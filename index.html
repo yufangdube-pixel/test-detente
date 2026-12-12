@@ -24,6 +24,7 @@
     <p class="muted" id="home-msg" role="status"></p>
     <div class="spacer"></div>
     <button class="btn primary" data-action="start">Commencer</button>
+    <button class="btn calm-btn" data-go="calme">Me calmer maintenant</button>
     <button class="btn" data-go="sons">Changer le son</button>
     <div class="aide">
       <a class="btn help help-contact"></a>
@@ -57,11 +58,62 @@
       <span class="vol-row"><input id="volume-night" type="range" min="5" max="100" step="5"><output id="volume-night-out" for="volume-night"></output></span>
     </label>
     <div class="aide">
+      <button class="btn calm-btn" data-go="calme">Me calmer maintenant</button>
       <a class="btn help help-contact"></a>
       <a class="link help-urgence"></a>
       <button class="link help-more" data-go="ressources">Autres numéros d’aide</button>
     </div>
     <button class="link" data-action="stop">Quitter</button>
+  </section>
+
+  <section id="calme" hidden>
+    <button class="link back" data-go="back">← Retour</button>
+    <div class="tabs" role="tablist" aria-label="Pour te calmer">
+      <button type="button" role="tab" id="tab-respirer" aria-controls="p-respirer" aria-selected="true">Respirer</button>
+      <button type="button" role="tab" id="tab-ici" aria-controls="p-ici" aria-selected="false" tabindex="-1">Revenir ici</button>
+      <button type="button" role="tab" id="tab-cercle" aria-controls="p-cercle" aria-selected="false" tabindex="-1">Comprendre</button>
+    </div>
+
+    <div class="panel" id="p-respirer" role="tabpanel" aria-labelledby="tab-respirer">
+      <h1>Respire avec le cercle</h1>
+      <div class="breath" aria-hidden="true"><div class="orb" id="orb"></div></div>
+      <p class="phase" id="phase" aria-live="polite">Inspire</p>
+      <p class="muted count" id="count" aria-hidden="true">1</p>
+      <p class="muted">Expire plus longtemps que tu inspires. Si respirer comme ça te dérange, arrête et essaie « Revenir ici ».</p>
+    </div>
+
+    <div class="panel" id="p-ici" role="tabpanel" aria-labelledby="tab-ici" hidden>
+      <h1>Revenir ici</h1>
+      <p class="step" id="step-text" aria-live="polite"></p>
+      <p class="muted" id="step-pos"></p>
+      <button class="btn" id="step-next" type="button">Suivant</button>
+    </div>
+
+    <div class="panel" id="p-cercle" role="tabpanel" aria-labelledby="tab-cercle" hidden>
+      <h1>Le cercle de la panique</h1>
+      <ol class="cycle">
+        <li>Ton corps s’emballe : le cœur bat vite, le souffle est court, la tête tourne.</li>
+        <li>Tu penses : « Il m’arrive quelque chose de grave. »</li>
+        <li>La peur monte.</li>
+        <li>La peur fait battre ton cœur encore plus vite… et le cercle recommence.</li>
+      </ol>
+      <div class="card">
+        <strong>Pour sortir du cercle</strong>
+        <p>Ces sensations sont une alarme du corps. Elles sont très désagréables, mais elles ne sont pas dangereuses.</p>
+        <p>Ne te bats pas contre elles. Reste où tu es, assieds-toi si tu veux et respire lentement : elles redescendent toutes seules.</p>
+        <p>Une crise monte, atteint un sommet, puis redescend. Elle finit toujours par passer.</p>
+      </div>
+      <p class="warn">Appelle le 911 si une douleur dans la poitrine ne passe pas, si ton cœur reste très rapide ou irrégulier après la crise, ou si c’est la première fois et que tu n’es pas sûr que ce soit de la panique.</p>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn" id="listen" data-action="listen">Écouter un son</button>
+    <p class="muted" id="listen-msg" role="status"></p>
+    <div class="aide">
+      <a class="btn help help-contact"></a>
+      <a class="link help-urgence"></a>
+      <button class="link help-more" data-go="ressources">Autres numéros d’aide</button>
+    </div>
   </section>
 
   <section id="ressources" hidden>
@@ -71,10 +123,10 @@
     <ul class="nums">
       <li><a class="num" href="tel:911"><span><strong>911</strong><small>Danger immédiat ou urgence médicale</small></span><em>Appeler</em></a></li>
       <li><a class="num" href="tel:988"><span><strong>988</strong><small>Ligne d’aide en cas de crise de suicide · appel ou texto · 24 h sur 24</small></span><em>Appeler</em></a></li>
-      <li><a class="num" href="tel:811"><span><strong>811, option 2</strong><small>Info-Social : parler à un intervenant psychosocial · 24 h sur 24</small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="tel:811"><span><strong>811, option 2</strong><small>Info-Social : parler à un intervenant psychosocial · 24 h sur 24 · option 1 : Info-Santé, une infirmière, pour une question de santé</small></span><em>Appeler</em></a></li>
       <li><a class="num" href="tel:18006686868"><span><strong>Jeunesse, J’écoute</strong><small>1 800 668-6868 · de 5 à 29 ans · 24 h sur 24 · texto : PARLER au 686868</small></span><em>Appeler</em></a></li>
     </ul>
-    <p class="muted">Pour le 811, choisis l’option 2 quand le menu te le demande.</p>
+    <p class="muted">Au 811, le menu te demande de choisir : option 2 pour parler de ce que tu vis, option 1 pour une question de santé.</p>
     <div class="spacer"></div>
     <p class="muted">Ces numéros sont ceux du Québec. Rien n’est composé tant que tu n’appuies pas toi-même.</p>
   </section>

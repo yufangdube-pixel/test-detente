@@ -58,14 +58,23 @@ function renderThemes() {
 }
 
 // --- Navigation : un seul écran visible à la fois
-let cur = 'accueil', prev = 'accueil'; // pour que « Retour » ramène à l'écran d'où la personne vient (accueil ou écran de nuit)
+// « Retour » remonte le chemin parcouru (accueil → Me calmer → numéros → Retour → Me calmer → Retour → accueil).
+// L'accueil et l'écran de nuit sont deux points de départ : y arriver efface le chemin.
+let cur = 'accueil';
+const trail = [];
 function show(id) {
-  if (id !== cur) { prev = cur; cur = id; }
+  const from = cur;
+  cur = id;
+  if (id === 'accueil' || id === 'nuit') trail.length = 0;
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== id));
   if (id !== 'reglages') { clearConfirmation(); syncFields(); } // ce qui n'a pas été gardé ne reste pas affiché
+  if (id === 'calme' && from !== 'calme') enterCalm();
+  if (from === 'calme' && id !== 'calme') leaveCalm();
   syncBar();
   updateVeil();
 }
+function go(id) { if (id !== cur) trail.push(cur); show(id); }
+function back() { show(trail.pop() || (running ? 'nuit' : 'accueil')); }
 
 // --- Sons ajoutés par la personne : gardés dans l'appareil (IndexedDB), jamais envoyés ailleurs.
 const MAX_MB = 40;
@@ -241,8 +250,16 @@ async function play(s) {
   try { await audio.play(); return true; }
   catch (e) { console.warn('Son introuvable ou bloqué :', e); return false; }
 }
+// Garder l'écran allumé : pendant le son (écran de nuit) et pendant « Me calmer » (pour que le guide de respiration ne s'éteigne pas).
+// Un seul verrou à la fois. Le téléphone le relâche tout seul quand l'appli passe en arrière-plan : on l'oublie alors, pour le redemander au retour.
 async function lockScreen() {
-  try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+  if (wakeLock) return;
+  try {
+    const l = await navigator.wakeLock.request('screen');
+    l.addEventListener('release', () => { if (wakeLock === l) wakeLock = null; });
+    if (wakeLock || (!running && cur !== 'calme')) { l.release(); return; } // une autre demande a gagné, ou on n'en a plus besoin
+    wakeLock = l;
+  } catch {}
 }
 function unlockScreen() { try { wakeLock?.release(); } catch {} wakeLock = null; }
 
@@ -260,22 +277,24 @@ function sourceOf(s) {
 }
 
 // Le premier appui sur le bouton est le geste exigé par le navigateur pour lancer un son.
-async function start() {
+// fadeSec : la montée du son. Depuis « Me calmer », elle est courte (8 s) : la personne a besoin du son tout de suite.
+async function start(fadeSec = state.fadeIn) {
   if (starting) return; // un deuxième appui pendant le chargement ne relance rien
   starting = true;
   clearTimeout(pauseTimer); // annule l'arrêt différé d'une session précédente
   setupAudio();
   await ctx.resume();
-  $('#home-msg').textContent = 'Le son se charge…'; // sur un réseau lent, le chargement peut prendre quelques secondes
+  const msg = $(cur === 'calme' ? '#listen-msg' : '#home-msg'); // le message s'affiche sur l'écran où la personne se trouve
+  msg.textContent = 'Le son se charge…'; // sur un réseau lent, le chargement peut prendre quelques secondes
   let ok;
   try { ok = await play(currentSound()); } finally { starting = false; }
-  $('#home-msg').textContent = ok ? '' : 'Ce son ne peut pas être lu pour le moment. Essaie un autre son.';
+  msg.textContent = ok ? '' : 'Ce son ne peut pas être lu pour le moment. Essaie un autre son.';
   if (!ok) return;
-  fade(levelOf(state.volume), state.fadeIn);
+  fade(levelOf(state.volume), fadeSec);
   running = true;
   clearTimeout(stopTimer);
-  // À la fin de la durée : le son s'éteint en fondu, l'écran peut s'éteindre, on reste sur l'écran sombre.
-  stopTimer = setTimeout(() => { endSound(FADE_END); unlockScreen(); running = false; }, state.timerMin * 60000);
+  // À la fin de la durée : le son s'éteint en fondu, l'écran peut s'éteindre (sauf si la personne est dans « Me calmer »).
+  stopTimer = setTimeout(() => { endSound(FADE_END); running = false; if (cur !== 'calme') unlockScreen(); }, state.timerMin * 60000);
   await lockScreen();
   nightSince = performance.now() / 1000;
   $('#night-note').textContent = `Le son s’arrêtera doucement dans ${state.timerMin} minutes.`;
@@ -285,10 +304,92 @@ async function start() {
 function stop() { endSound(FADE_QUIT); unlockScreen(); running = false; show('accueil'); }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !running) return;
+  if (document.visibilityState !== 'visible' || !(running || cur === 'calme')) return;
   if (!wakeLock) lockScreen();
-  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); // un appel téléphonique ou une autre appli peut avoir mis le son en pause
+  if (running && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); // un appel téléphonique ou une autre appli peut avoir mis le son en pause
 });
+
+// --- Écran « Me calmer » : respirer, revenir ici, comprendre la panique. Rien n'est noté ni enregistré.
+// Contenu tiré de Québec.ca (trouble panique), des fiches d'autosoins des CIUSSS, de Rethink et de Mind (voir README) ; à faire valider par des cliniciens.
+// Respiration : 4 s pour inspirer, 6 s pour expirer (l'expiration plus longue que l'inspiration), sans retenir son souffle.
+const BREATH = [{ word: 'Inspire', sec: 4 }, { word: 'Expire', sec: 6 }];
+let breathTimer = null, breathPhase = 0, breathSec = 0, calmLock = false;
+function breathTick() {
+  const ph = BREATH[breathPhase];
+  if (breathSec === 0) { // début d'une phase : le mot change et le cercle grandit (inspire) ou rapetisse (expire) pendant toute la phase
+    $('#phase').textContent = ph.word;
+    const orb = $('#orb');
+    orb.style.transitionDuration = ph.sec + 's';
+    orb.classList.toggle('in', breathPhase === 0);
+  }
+  breathSec++;
+  $('#count').textContent = breathSec;
+  if (breathSec >= ph.sec) { breathSec = 0; breathPhase = (breathPhase + 1) % BREATH.length; }
+  breathTimer = setTimeout(breathTick, 1000);
+}
+function startBreath() {
+  stopBreath();
+  breathPhase = 0; breathSec = 0;
+  const orb = $('#orb');
+  orb.style.transitionDuration = '0s';
+  orb.classList.remove('in');
+  void orb.offsetWidth; // le cercle repart de sa petite taille
+  breathTick();
+}
+function stopBreath() { clearTimeout(breathTimer); breathTimer = null; }
+
+// « Revenir ici » : une consigne à la fois, en gros, sans rien à écrire.
+const STEPS = [
+  'Pose tes pieds bien à plat sur le sol. Sens le sol sous tes pieds.',
+  'Regarde autour de toi. Trouve 3 choses que tu vois.',
+  'Écoute. Trouve 3 sons que tu entends.',
+  'Touche 3 choses près de toi : ton vêtement, un meuble, ta main.',
+  'Si tu peux, prends un petit objet dans ta main : une pierre, un tissu doux. Sens son poids.',
+  'Si des voix ou des pensées te font peur : écoute une musique ou une voix que tu aimes, et parle à quelqu’un de confiance.',
+];
+let stepIdx = 0;
+function showStep(i) {
+  stepIdx = i;
+  $('#step-text').textContent = STEPS[i];
+  $('#step-pos').textContent = `${i + 1} sur ${STEPS.length}`;
+  $('#step-next').textContent = i < STEPS.length - 1 ? 'Suivant' : 'Recommencer';
+}
+$('#step-next').addEventListener('click', () => showStep(stepIdx < STEPS.length - 1 ? stepIdx + 1 : 0));
+
+const TABS = ['respirer', 'ici', 'cercle'];
+function showTab(name) {
+  TABS.forEach((n) => {
+    const t = $('#tab-' + n), on = n === name;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    $('#p-' + n).hidden = !on;
+  });
+  if (name === 'respirer') startBreath(); else stopBreath();
+  if (name === 'ici') showStep(0);
+}
+TABS.forEach((n, i) => {
+  const t = $('#tab-' + n);
+  t.addEventListener('click', () => showTab(n));
+  t.addEventListener('keydown', (e) => { // flèches gauche/droite entre les onglets (clavier, lecteur d'écran)
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = TABS[(i + d + TABS.length) % TABS.length];
+    showTab(next);
+    $('#tab-' + next).focus();
+  });
+});
+// En entrant : la respiration démarre tout de suite (aucun bouton à trouver) et l'écran reste allumé. En sortant : tout s'arrête.
+function enterCalm() {
+  showTab('respirer');
+  if (!wakeLock) { calmLock = true; lockScreen(); }
+}
+function leaveCalm() {
+  stopBreath();
+  $('#listen-msg').textContent = '';
+  if (calmLock && !running) unlockScreen();
+  calmLock = false;
+}
 
 // --- Horloge de l'écran de nuit
 function tick() { $('#clock').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
@@ -412,6 +513,7 @@ function showVolume() {
 }
 function render() {
   $('#current-sound').textContent = soundName(currentSound());
+  $('#listen').textContent = `Écouter « ${soundName(currentSound())} »`;
   $('#evening-label').textContent = state.evening;
   showVolume();
   renderSounds();
@@ -447,13 +549,17 @@ function warn(ids) {
 // Le focus revient dans le premier champ à corriger. Un « blur » puis un « focus » : sans cela, Chrome laisse parfois le champ muet
 // après la fermeture de la fenêtre (le champ semble actif mais la frappe suivante est perdue).
 function refocus() { const el = $('#' + firstBad); el?.blur(); el?.focus(); }
+// Le bouton « Corriger » ramène le focus tout de suite (sinon Chrome perd la première touche) ; l'événement « close » qui suit,
+// un instant plus tard, ne doit pas le ramener une deuxième fois : la personne a peut-être déjà touché un autre champ.
+let refocused = false;
 function closeWarn() {
   const dlg = $('#popup');
+  refocused = true;
   if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
   refocus();
 }
 $('#popup-ok').addEventListener('click', closeWarn);
-$('#popup').addEventListener('close', refocus); // touche Échap
+$('#popup').addEventListener('close', () => { if (refocused) refocused = false; else refocus(); }); // touche Échap
 
 // Enregistre un champ. Retourne '' si tout va bien, sinon le message d'erreur : la valeur refusée n'entre jamais dans les réglages
 // (l'ancienne valeur reste), mais le texte écrit reste affiché pour que la personne puisse le corriger.
@@ -554,8 +660,9 @@ $('#sound-file').addEventListener('change', async (e) => {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-go],[data-action]');
   if (!t) return;
-  if (t.dataset.go) { e.preventDefault(); show(t.dataset.go === 'back' ? prev : t.dataset.go); }
+  if (t.dataset.go) { e.preventDefault(); if (t.dataset.go === 'back') back(); else go(t.dataset.go); }
   if (t.dataset.action === 'start') start();
+  if (t.dataset.action === 'listen') start(8);
   if (t.dataset.action === 'stop') stop();
 });
 

@@ -1,14 +1,15 @@
 # Détente (nom provisoire) : version sans dossiers
 
-Application web installable (PWA) : un son doux avec fondu, un écran de nuit, des réglages.
+Application web installable (PWA) : un son doux avec fondu, un écran de nuit, un écran « Me calmer maintenant » pour les moments de panique ou de peur, des réglages.
 Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v19`.
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v20`.
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
-- Les 5 écrans : accueil, choix du son, écran de nuit, numéros d’aide, réglages.
+- Les 6 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages.
+- « Me calmer maintenant » (depuis l’accueil et l’écran de nuit) : respiration guidée par un cercle (4 s pour inspirer, 6 s pour expirer), « Revenir ici » (ancrage, une consigne à la fois, dont une pour les voix ou les pensées qui font peur), « Comprendre » (le cercle de la panique, comment en sortir, quand appeler le 911), et les boutons d’appel. Marche sans réseau ; rien n’est noté ni enregistré.
 - 5 sons fabriqués (sans droit d’auteur) + les sons ajoutés par la personne ; fondu d’entrée lent, fondu de sortie ; minuterie.
 - Boucle sans coupure (le son est gardé en mémoire et recollé, voir plus bas) et curseur de volume, dans Réglages et sur l’écran de nuit.
 - 3 thèmes sombres (fond en dégradés doux, lune qui se lève à l’ouverture, cartes translucides, police DM Sans) ; l’écran de nuit s’assombrit tout seul et perd ses lueurs ; mode soir/matin quand l’application est ouverte. Lisibilité mesurée sur ce qui s’affiche vraiment : tous les textes ≥ 8:1.
@@ -21,7 +22,7 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur.
 2. Choisir le nom définitif, puis les icônes définitives.
 3. Écrire le texte de consentement et un petit guide pour les proches et les soignants.
-4. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale).
+4. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
 5. Vérifier si le nom choisi est libre (marque, autres applications).
 6. Tester avec de vrais testeurs, par petits groupes.
 
@@ -31,7 +32,7 @@ Les vérifications automatiques ont été faites pendant la séance de travail ;
 
 ## Fichiers (tous au même niveau, à la racine du dépôt)
 
-    index.html            5 écrans (accueil, sons, nuit, réglages, numéros d’aide), un seul visible à la fois
+    index.html            6 écrans (accueil, sons, nuit, Me calmer, numéros d’aide, réglages), un seul visible à la fois
     style.css             trois thèmes sombres (variables CSS)
     theme.js              applique le thème choisi avant l’affichage
     dm-sans.woff          la police DM Sans (lettres accentuées comprises), gardée dans l’appli
@@ -63,6 +64,13 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Un navigateur ne lance un son qu’après un geste : c’est le bouton « Commencer » qui le fait.
 - Sur iPhone, `audio.volume` est en lecture seule : le fondu et le volume passent donc par Web Audio (GainNode). L’appli demande aussi `navigator.audioSession.type = 'playback'` pour que l’interrupteur « silence » de l’iPhone ne coupe pas le son (Safari 16.4 et plus ; à vérifier sur un vrai iPhone).
 - Le fondu d'entrée est exponentiel, pas linéaire : l'oreille entend le volume de façon logarithmique, et un fondu linéaire a l'air de « partir d'un coup ». Durée réglable dans les réglages (30 s par défaut). Constantes en haut de `app.js` : `FLOOR`, `FADE_QUIT`, `FADE_END`.
+- « Me calmer maintenant » (section `#calme` de `index.html`, code sous « Écran Me calmer » dans `app.js`) :
+  - **Respirer** : le guide démarre dès l’ouverture, sans bouton à trouver. Le cercle grandit pendant 4 s (« Inspire ») et rapetisse pendant 6 s (« Expire ») ; un compte de secondes s’affiche. Sans retenir son souffle. Si le téléphone demande moins d’animations, le cercle reste immobile et seuls le mot et le compte guident. Durées dans `BREATH`.
+  - **Revenir ici** : six consignes d’ancrage, une à la fois, en gros (pieds sur le sol, 3 choses vues, 3 sons, 3 choses touchées, un objet dans la main, et pour les voix ou les pensées qui font peur : une musique ou une voix aimée, parler à quelqu’un de confiance). Liste dans `STEPS`.
+  - **Comprendre** : le cercle de la panique (le corps s’emballe → « il m’arrive quelque chose de grave » → la peur monte → le cœur bat plus vite) et comment en sortir, plus quand appeler le 911 (douleur dans la poitrine qui ne passe pas, cœur très rapide ou irrégulier après la crise, première fois sans être sûr que ce soit de la panique).
+  - Un bouton « Écouter » lance le son choisi avec une montée courte (8 s) et ouvre l’écran de nuit. Les boutons d’appel sont aussi sur cet écran. L’écran reste allumé tant que « Me calmer » est ouvert ; rien n’est enregistré.
+  - « Retour » remonte le chemin parcouru (accueil → Me calmer → numéros → Retour → Me calmer → Retour → accueil).
+  - Sources des textes (décembre 2026) : Québec.ca, « Trouble panique » (crises pas dangereuses sur le plan médical ; rester sur place, s’asseoir, respirer lentement) ; fiches d’autosoins C3 et C4 du CIUSSS de la Mauricie-et-du-Centre-du-Québec (« réaction d’alarme du système nerveux », sensations désagréables mais pas dangereuses) ; Rethink Mental Illness, « How do I manage a panic attack? » (laisser passer, expirer plus longtemps, s’ancrer avec 3 choses, quand appeler les secours) ; Mind, « Managing voices » (musique, livres audio, ancrage, objet à tenir). **À faire valider par des cliniciens avant les tests.**
 - Volume : un curseur de 5 à 100 % (70 % au départ), dans Réglages et sur l’écran de nuit, qui agit en direct et reste enregistré. Le curseur suit l’oreille (le gain est le carré du pourcentage : `levelOf` dans `app.js`) ; si on le bouge pendant la montée du son, la montée continue vers le nouveau niveau, sans saut. Il s’ajoute aux boutons de volume du téléphone, qu’il ne remplace pas.
 - Boucle sans coupure : une balise `<audio loop>` laisse un petit silence ou un « clic » à chaque tour, surtout sur téléphone. L’appli décode donc le son en mémoire (`decodeAudioData`) et le rejoue avec un `AudioBufferSourceNode` en mode `loop`, qui recolle la fin au début sans blanc. Le décodeur abîme un peu les bords du son : le raccord est donc lissé par un fondu enchaîné, de 20 ms pour les sons intégrés (déjà périodiques) et de 3 s au plus pour un son ajouté par la personne (le son est alors raccourci d’autant). Un son de plus de 120 s (ou de durée inconnue) n’est pas gardé en mémoire : il joue avec `<audio loop>`, et son raccord n’est pas lissé. Si le décodage échoue, l’appli retombe aussi sur `<audio loop>`.
 - « Bruit doux » a été refait en décembre 2026 : plus rond (peu d’aigus), environ 5 dB plus bas à l’oreille que l’ancienne version, 16 s au lieu de 8 s. Les sons intégrés sont de petits fichiers en bruit calculé sur une période exacte (leur fin se raccorde à leur début). Le programme qui les fabrique est `gen_sons.py` (Python avec numpy) : `python3 -I gen_sons.py un-dossier` réécrit les cinq `.wav`, identiques à ceux du dépôt (graine fixe). Il ne sert pas à l’application : il n’est pas dans la liste du service worker.
@@ -101,7 +109,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v19` devient `detente-v20`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v20` devient `detente-v21`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 
