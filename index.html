@@ -22,9 +22,11 @@ try{var t=JSON.parse(localStorage.getItem('detente:v1')||'{}').theme;if(t==='for
     <div class="spacer"></div>
     <button class="btn primary" data-action="start">Commencer</button>
     <button class="btn" data-go="sons">Changer le son</button>
-    <a class="btn help help-contact"></a>
-    <a class="link help-urgence" hidden></a>
-    <button class="link" data-go="reglages">Réglages et aide</button>
+    <button class="link" data-go="reglages">Réglages</button>
+    <div class="aide">
+      <a class="btn help help-contact"></a>
+      <a class="link help-urgence" hidden></a>
+    </div>
   </section>
 
   <section id="sons" hidden>
@@ -45,8 +47,10 @@ try{var t=JSON.parse(localStorage.getItem('detente:v1')||'{}').theme;if(t==='for
     <h1>Tout est calme.</h1>
     <p class="muted">La lumière s’éteint doucement.</p>
     <div class="spacer"></div>
-    <a class="btn help help-contact"></a>
-    <a class="link help-urgence" hidden></a>
+    <div class="aide">
+      <a class="btn help help-contact"></a>
+      <a class="link help-urgence" hidden></a>
+    </div>
     <button class="link" data-action="stop">Quitter</button>
   </section>
 

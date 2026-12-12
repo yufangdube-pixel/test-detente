@@ -22,8 +22,11 @@ p{margin:0}.muted{color:var(--muted)}.spacer{flex:1}
 a.btn,a.link{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-align:center}
 a.btn{text-decoration:none}
 a[hidden]{display:none}
-.btn.help{border-color:var(--accent);color:var(--accent);padding:0 24px}
-#nuit .btn.help{min-width:260px}
+/* Le bouton d'aide est à part : séparé du reste par un trait, et d'une couleur fixe qui ne change pas avec le thème,
+   pour qu'on le reconnaisse toujours au même endroit et du même coup d'œil. */
+.aide{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+.btn.help{border-color:#F2B66D;color:#F2B66D;background:rgba(242,182,109,.1);padding:0 24px}
+#nuit .aide{align-self:stretch}
 ul{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
 .sound{display:flex;flex-direction:column}
 .sound .link{align-self:flex-end;min-height:36px;font-size:15px}
