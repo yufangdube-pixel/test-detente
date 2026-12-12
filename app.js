@@ -385,6 +385,17 @@ syncFields();
 for (const [id, key] of Object.entries(fields)) {
   $('#' + id).addEventListener('change', () => { const p = commitField(id, key); save(); render(); clearConfirmation(); if (p) warn([id]); });
 }
+// Nom : seulement des lettres (avec accents), des espaces et le trait d'union. Un chiffre ou un symbole tapé disparaît aussitôt, avec une explication.
+$('#contact').addEventListener('input', (e) => {
+  const el = e.target, raw = el.value, cleaned = Filtres.cleanName(raw);
+  fieldMsg('contact', Filtres.hasForbidden(raw) ? Filtres.MSG_CHARS : '');
+  if (cleaned === raw) return;
+  const pos = el.selectionStart ?? raw.length;
+  const caret = Filtres.cleanName(raw.slice(0, pos)).length; // le curseur reste là où la personne écrivait
+  el.value = cleaned;
+  el.setSelectionRange?.(caret, caret);
+  clearConfirmation();
+});
 // Numéros : le champ se met en forme pendant la saisie, « 1 (418) 555-0123 », et n'accepte que des chiffres.
 for (const id of ['contact-tel', 'emergency']) {
   const el = $('#' + id), short = id === 'emergency';

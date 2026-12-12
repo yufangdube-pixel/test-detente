@@ -2,12 +2,13 @@
 //
 // Limite à connaître : une liste de mots ne peut pas savoir si une personne est « inconnue » ni si un mot est
 // déplacé. Elle arrête seulement les cas évidents (mots à caractère sexuel, « inconnu », « quelqu'un »…),
-// même écrits avec des accents, des majuscules, des chiffres (s@lope, 1nconnu) ou des lettres espacées (p.u.t.e).
+// même écrits avec des accents, des majuscules, des chiffres (s@lope, 1nconnu) ou des lettres espacées (p u t e).
 // Quelques vrais prénoms rares peuvent être refusés (par exemple « Dick ») : la personne écrit alors une autre forme.
 const Filtres = (() => {
   const MAX_NAME = 30;
   const MSG_NAME = 'Ce nom ne peut pas être utilisé. Écris le prénom d’une personne que tu connais bien.';
   const MSG_LETTER = 'Écris un prénom ou un surnom.';
+  const MSG_CHARS = 'Le nom ne peut contenir que des lettres (accents et trait d’union permis), sans chiffres.';
   const MSG_LONG = 'Un numéro du Canada ou des États-Unis compte 10 chiffres.';
   const list = (s) => s.trim().split(/\s+/);
 
@@ -75,17 +76,25 @@ const Filtres = (() => {
     return '';
   }
 
-  // Nom d'un contact : lettres, chiffres, espace, apostrophe, point, trait d'union et parenthèses seulement ; 30 caractères au plus.
-  // Un champ vide est permis (le nom est facultatif).
+  // Nom d'un contact : seulement des lettres (avec accents : ç, ë, é…), des espaces et le trait d'union (Jean-Pierre). Pas de chiffres,
+  // pas de point ni d'apostrophe ni de parenthèses. 30 caractères au plus. Un champ vide est permis (le nom est facultatif).
+  const hy = (t) => String(t ?? '').replace(/[\u2010-\u2015\u2212]/g, '-'); // les tirets « typographiques » deviennent un trait d'union
+  const hasForbidden = (raw) => /[^\p{L}\p{M} \-]/u.test(hy(raw).normalize('NFC'));
+  // Texte propre pendant la saisie : ce qui n'est pas permis est retiré, les espaces doubles aussi (l'espace final reste, on est en train d'écrire).
+  function cleanName(raw) {
+    return hy(raw).normalize('NFC').replace(/[^\p{L}\p{M} \-]/gu, '').replace(/ {2,}/g, ' ').replace(/^[ -]+/, '').slice(0, MAX_NAME);
+  }
   function checkName(raw) {
     const text = String(raw ?? '');
     if (!text.trim()) return { ok: true, value: '' };
-    const value = text.normalize('NFC').replace(/[^\p{L}\p{M}\p{N} '’.\-()]/gu, '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME).trim();
+    const value = cleanName(text).replace(/[ -]+$/, '');
     if (blockedBy(text) || blockedBy(value)) return { ok: false, value: '', message: MSG_NAME };
+    if (hasForbidden(text)) return { ok: false, value: '', message: MSG_CHARS };
     if (!/\p{L}/u.test(value)) return { ok: false, value: '', message: MSG_LETTER };
     return { ok: true, value };
   }
-  const safeName = (raw) => { const r = checkName(raw); return r.ok ? r.value : ''; };
+  // Un nom déjà enregistré (ancienne version) : on retire ce qui n'est plus permis, et un mot refusé l'efface tout à fait.
+  const safeName = (raw) => { if (blockedBy(raw)) return ''; const r = checkName(cleanName(raw)); return r.ok ? r.value : ''; };
 
   // --- Numéros : Canada et États-Unis, affichés « 1 (418) 555-0123 ». Seuls les chiffres sont acceptés.
   // Les chiffres du numéro : on ignore le « 1 ( » du début affiché, les symboles, et un 0 ou 1 en tête (un indicatif régional commence par 2 à 9).
@@ -125,5 +134,5 @@ const Filtres = (() => {
     return '';
   }
 
-  return { MAX_NAME, MSG_LONG, blockedBy, checkName, safeName, telDigits, fmtTel, checkTel, dialTel };
+  return { MAX_NAME, MSG_LONG, MSG_CHARS, blockedBy, hasForbidden, cleanName, checkName, safeName, telDigits, fmtTel, checkTel, dialTel };
 })();
