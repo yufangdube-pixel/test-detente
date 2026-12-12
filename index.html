@@ -2,14 +2,14 @@
 <html lang="fr" data-theme="nuit">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14182B">
 <title>Détente</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
-<script>/* Applique le thème choisi avant l'affichage, pour éviter un éclair de la mauvaise couleur. */
-try{var t=JSON.parse(localStorage.getItem('detente:v1')||'{}').theme;if(t==='foret'||t==='crepuscule')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="theme.js"></script>
 </head>
 <body>
 <main>
@@ -54,17 +54,6 @@ try{var t=JSON.parse(localStorage.getItem('detente:v1')||'{}').theme;if(t==='for
     <button class="link" data-action="stop">Quitter</button>
   </section>
 
-  <section id="confiance" hidden>
-    <button class="link" data-go="back">← Retour</button>
-    <h1>Mon contact de confiance</h1>
-    <p class="muted">Une personne que tu peux appeler quand tu en as besoin. Un bouton « Appeler » apparaît alors sur l’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
-    <label>Son nom<input id="contact" type="text" autocomplete="off" placeholder="Par exemple : Maman"></label>
-    <label>Son numéro de téléphone<input id="contact-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="418 555 0123"></label>
-    <label>Numéro d’urgence local (facultatif)<input id="emergency" type="tel" inputmode="tel" autocomplete="off"></label>
-    <div class="spacer"></div>
-    <p class="muted">Ces numéros restent sur ce téléphone. Personne n’est prévenu de quoi que ce soit.</p>
-  </section>
-
   <section id="reglages" hidden>
     <button class="link" data-go="accueil">← Retour</button>
     <h1>Réglages</h1>
@@ -72,9 +61,13 @@ try{var t=JSON.parse(localStorage.getItem('detente:v1')||'{}').theme;if(t==='for
       <strong>Apparence</strong>
       <div id="themes" class="themes" role="radiogroup" aria-label="Apparence"></div>
     </div>
-    <button class="row" data-go="confiance">
-      <span><strong>Mon contact de confiance</strong><small id="contact-summary"></small></span><em>Modifier</em>
-    </button>
+    <div class="card">
+      <strong>Besoin de parler à quelqu’un ?</strong>
+      <label>Nom de mon contact de confiance<input id="contact" type="text" autocomplete="off" placeholder="Par exemple : Maman"></label>
+      <label>Son numéro de téléphone<input id="contact-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="418 555 0123"></label>
+      <label>Numéro d’urgence local (facultatif)<input id="emergency" type="tel" inputmode="tel" autocomplete="off"></label>
+      <p class="muted">Avec ces numéros, un bouton « Appeler » apparaît sur l’écran d’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
+    </div>
     <label>Soir : la lumière baisse à<input id="evening" type="time"></label>
     <label>Matin : la lumière monte à<input id="morning" type="time"></label>
     <label>Durée du son (minutes)<input id="timer" type="number" min="5" max="180" step="5"></label>

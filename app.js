@@ -46,9 +46,7 @@ function renderThemes() {
 }
 
 // --- Navigation : un seul écran visible à la fois
-let cur = 'accueil', prev = 'accueil'; // pour que « Retour » ramène à l'écran d'où la personne vient
 function show(id) {
-  if (id !== cur) { prev = cur; cur = id; }
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== id));
   syncBar();
 }
@@ -254,13 +252,12 @@ function renderHelp() {
       a.href = 'tel:' + tel;
       delete a.dataset.go;
       a.textContent = name ? `Appeler ${name}` : 'Appeler mon contact de confiance';
-    } else { // pas encore de numéro : le bouton mène à l'écran du contact de confiance
-      a.href = '#confiance';
-      a.dataset.go = 'confiance';
+    } else { // pas encore de numéro : le bouton mène aux réglages
+      a.href = '#reglages';
+      a.dataset.go = 'reglages';
       a.textContent = 'Ajouter un contact de confiance';
     }
   });
-  $('#contact-summary').textContent = tel ? (name || 'Numéro enregistré') : 'Pas encore ajouté';
   const urg = dialable(state.emergency);
   document.querySelectorAll('.help-urgence').forEach((a) => {
     a.hidden = !urg;
@@ -298,7 +295,7 @@ $('#sound-file').addEventListener('change', async (e) => {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-go],[data-action]');
   if (!t) return;
-  if (t.dataset.go) { e.preventDefault(); show(t.dataset.go === 'back' ? prev : t.dataset.go); }
+  if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); }
   if (t.dataset.action === 'start') start();
   if (t.dataset.action === 'stop') stop();
 });

@@ -5,8 +5,9 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Fichiers (tous au même niveau, à la racine du dépôt)
 
-    index.html            5 écrans (accueil, sons, nuit, réglages, contact de confiance), un seul visible à la fois
-    style.css             palette de la maquette
+    index.html            4 écrans (accueil, sons, nuit, réglages), un seul visible à la fois
+    style.css             trois thèmes sombres (variables CSS)
+    theme.js              applique le thème choisi avant l’affichage
     app.js                navigation, audio avec fondu, minuterie, écran allumé, réglages
     sounds.js             liste des sons (ajoute une ligne par son)
     sw.js                 service worker : cache de l’application
@@ -33,9 +34,14 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Le fondu d'entrée est exponentiel, pas linéaire : l'oreille entend le volume de façon logarithmique, et un fondu linéaire a l'air de « partir d'un coup ». Durée réglable dans les réglages (30 s par défaut). Constantes en haut de `app.js` : `LEVEL`, `FLOOR`, `FADE_QUIT`, `FADE_END`.
 - Sons ajoutés par la personne : écran « Changer le son » > « Ajouter un de mes sons ». Les fichiers sont gardés dans l'appareil (IndexedDB), 40 Mo au maximum chacun, jamais envoyés ailleurs. Effacer les données du site les efface aussi.
 - Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème dans `style.css`. L'écran de nuit est encore plus sombre dans chaque thème.
-- Bouton « Appeler » (accueil et écran de nuit), à part du reste : séparé par un trait et d’une couleur fixe, qui ne change pas avec le thème. C’est un simple lien `tel:` vers le contact de confiance, saisi sur son propre écran (Réglages > Mon contact de confiance, ou le bouton « Ajouter un contact de confiance » tant qu'il n'y en a pas). Seuls les chiffres et le « + » sont gardés. L'appli ne compose jamais rien toute seule ; sur iPhone, le téléphone demande une confirmation avant d'appeler.
+- Bouton « Appeler » (accueil et écran de nuit), à part du reste : séparé par un trait et d’une couleur fixe, qui ne change pas avec le thème. C’est un simple lien `tel:` vers le contact de confiance saisi dans les réglages. Seuls les chiffres et le « + » sont gardés. L'appli ne compose jamais rien toute seule ; sur iPhone, le téléphone demande une confirmation avant d'appeler.
 - L’audio n’est pas mis en cache hors ligne : l’appli s’ouvre sans réseau, mais le son ne joue pas.
 - Les réglages « Soir » et « Matin » sont seulement enregistrés : ils ne déclenchent rien pour l’instant.
+
+## Sécurité
+
+- La page porte une politique de sécurité (CSP, balise `<meta>` dans `index.html`) : seuls les fichiers du site lui-même peuvent s'exécuter ou se charger, rien d'extérieur (`default-src 'none'`). Conséquence : **pas de script ni de style écrit dans le HTML** (`<script>…</script>`, `style="…"`), et toute ressource externe sera bloquée. Mets le code dans un fichier à part.
+- Aucune bibliothèque tierce, aucun appel réseau, aucun cookie. Les textes saisis sont toujours affichés avec `textContent`, jamais `innerHTML`.
 
 ## Pour la suite
 
@@ -57,7 +63,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v6` devient `detente-v7`), sinon les téléphones gardent l’ancienne version.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v7` devient `detente-v8`), sinon les téléphones gardent l’ancienne version.
 
 ## Règles du projet
 
