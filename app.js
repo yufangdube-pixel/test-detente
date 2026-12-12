@@ -1,7 +1,10 @@
 // Détente : tout reste dans l'appareil (localStorage et IndexedDB). Aucun réseau, aucun traceur.
 const KEY = 'detente:v1';
 const THEMES = [{ id: 'nuit', name: 'Nuit' }, { id: 'foret', name: 'Forêt' }, { id: 'crepuscule', name: 'Crépuscule' }];
-const DEFAULTS = { sound: SOUNDS[0].id, theme: 'nuit', evening: '22:00', morning: '07:00', timerMin: 45, fadeIn: 30, volume: 70, contact: '', contactTel: '', emergency: '' };
+// screen : pendant le son, « veilleuse » (l'écran reste allumé, très faible) ou « eteint » (le téléphone éteint l'écran, le son continue).
+// privacySeen : la personne a fermé le mot de bienvenue sur la confidentialité (il s'affiche à la première ouverture).
+const SCREENS = ['veilleuse', 'eteint'];
+const DEFAULTS = { sound: SOUNDS[0].id, theme: 'nuit', evening: '22:00', morning: '07:00', timerMin: 45, fadeIn: 30, volume: 70, screen: 'veilleuse', privacySeen: false, contact: '', contactTel: '', emergency: '' };
 const LIMITS = { timerMin: [5, 180], fadeIn: [5, 120], volume: [5, 100] };
 const $ = (s) => document.querySelector(s);
 
@@ -24,6 +27,8 @@ function load() {
   // Un son qui n'existe plus (ancien nom) revient au son par défaut ; les sons de la personne sont vérifiés plus tard.
   if (!String(s.sound).startsWith('perso-') && !SOUNDS.some((x) => x.id === s.sound)) s.sound = DEFAULTS.sound;
   s.volume = cleanVolume(s.volume);
+  if (!SCREENS.includes(s.screen)) s.screen = DEFAULTS.screen;
+  s.privacySeen = s.privacySeen === true;
   // Nom et numéros déjà gardés : on les remet au format actuel ; ce qui n'est pas valable est effacé (filtres.js).
   s.contact = Filtres.safeName(s.contact);
   const tel = Filtres.checkTel(s.contactTel, false), urg = Filtres.checkTel(s.emergency, true);
@@ -70,6 +75,7 @@ function show(id) {
   if (id !== 'reglages') { clearConfirmation(); syncFields(); } // ce qui n'a pas été gardé ne reste pas affiché
   if (id === 'calme' && from !== 'calme') enterCalm();
   if (from === 'calme' && id !== 'calme') leaveCalm();
+  if (id === 'confidentialite' && !state.privacySeen) { state.privacySeen = true; save(); render(); } // la page lue vaut le mot de bienvenue
   syncBar();
   updateVeil();
 }
@@ -167,7 +173,7 @@ async function removeCustom(id) {
 // Les sons longs (plus de MAX_LOOP_SEC) restent lus par <audio loop> : le tour est rare, et les garder en mémoire pèserait trop lourd.
 const audio = new Audio();
 audio.loop = true;
-let ctx, gain, src, loopMemo, stopTimer, pauseTimer, wakeLock, blobUrl, running = false, starting = false, fadeEnd = 0;
+let ctx, gain, endGain, src, loopMemo, stopTimer, pauseTimer, wakeLock, blobUrl, running = false, starting = false, fadeEnd = 0;
 const MAX_LOOP_SEC = 120; // un son de 120 s occupe environ 45 Mo une fois décodé
 const XFADE_OWN = 3;      // secondes de fondu enchaîné qui recollent la fin d'un son ajouté à son début (au plus le quart du son)
 const XFADE_BUILTIN = 0.02; // les sons intégrés sont déjà périodiques : seulement de quoi effacer un éventuel défaut au raccord
@@ -177,9 +183,24 @@ function setupAudio() {
   // iPhone : par défaut l'interrupteur « silence » coupe le son de Web Audio ; « playback » le laisse jouer comme un lecteur de musique.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   ctx = new (window.AudioContext || window.webkitAudioContext)();
+  // Deux réglages de volume en chaîne : « gain » pour la montée, le volume choisi et « Quitter » ;
+  // « endGain » pour la descente de fin, réglée d'avance au lancement (voir scheduleEnd).
   gain = ctx.createGain();
   gain.gain.value = 0;
-  ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
+  endGain = ctx.createGain();
+  gain.connect(endGain).connect(ctx.destination);
+  ctx.createMediaElementSource(audio).connect(gain);
+}
+// La fin du son est inscrite dans le moteur audio du téléphone dès le lancement : la descente et l'arrêt arrivent à l'heure
+// même si la page est mise en veille quand l'écran s'éteint (les minuteries JavaScript, elles, peuvent alors être suspendues).
+function scheduleEnd() {
+  const t = ctx.currentTime, endAt = t + state.timerMin * 60, g = endGain.gain;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(1, t);
+  g.setValueAtTime(1, endAt);
+  g.exponentialRampToValueAtTime(FLOOR, endAt + FADE_END);
+  g.setValueAtTime(0, endAt + FADE_END);
+  try { src?.stop(endAt + FADE_END + 0.5); } catch {}
 }
 // Fondu exponentiel : à volume égal de départ et d'arrivée, il sonne bien plus doux qu'un fondu linéaire,
 // qui semble « arriver d'un coup » parce que l'oreille entend le volume de façon logarithmique.
@@ -291,21 +312,30 @@ async function start(fadeSec = state.fadeIn) {
   msg.textContent = ok ? '' : 'Ce son ne peut pas être lu pour le moment. Essaie un autre son.';
   if (!ok) return;
   fade(levelOf(state.volume), fadeSec);
+  scheduleEnd();
   running = true;
   clearTimeout(stopTimer);
-  // À la fin de la durée : le son s'éteint en fondu, l'écran peut s'éteindre (sauf si la personne est dans « Me calmer »).
-  stopTimer = setTimeout(() => { endSound(FADE_END); running = false; if (cur !== 'calme') unlockScreen(); }, state.timerMin * 60000);
-  await lockScreen();
+  // À la fin de la durée, la descente est déjà en route dans le moteur audio (scheduleEnd) : ici, on remet l'appli au repos.
+  // L'écran peut s'éteindre, sauf si la personne est dans « Me calmer ».
+  stopTimer = setTimeout(() => {
+    running = false;
+    if (cur !== 'calme') unlockScreen();
+    pauseTimer = setTimeout(halt, FADE_END * 1000 + 500);
+  }, state.timerMin * 60000);
+  // Veilleuse : l'écran reste allumé (très faible). Écran éteint : le téléphone l'éteint quand il veut, le son continue.
+  if (state.screen === 'veilleuse') await lockScreen(); else unlockScreen();
   nightSince = performance.now() / 1000;
+  $('#night-mode-note').textContent = state.screen === 'veilleuse'
+    ? 'L’écran s’assombrit doucement. Touche-le pour le réveiller.'
+    : 'Ton téléphone va éteindre l’écran tout seul. Le son continue.';
   $('#night-note').textContent = `Le son s’arrêtera doucement dans ${state.timerMin} minutes.`;
   show('nuit');
-  tick();
 }
 function stop() { endSound(FADE_QUIT); unlockScreen(); running = false; show('accueil'); }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !(running || cur === 'calme')) return;
-  if (!wakeLock) lockScreen();
+  if (document.visibilityState !== 'visible') return;
+  if (!wakeLock && ((running && state.screen === 'veilleuse') || cur === 'calme')) lockScreen();
   if (running && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); // un appel téléphonique ou une autre appli peut avoir mis le son en pause
 });
 
@@ -391,9 +421,8 @@ function leaveCalm() {
   calmLock = false;
 }
 
-// --- Horloge de l'écran de nuit
-function tick() { $('#clock').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
-setInterval(tick, 20000);
+// L'écran de nuit n'affiche pas l'heure : surveiller l'horloge augmente l'inquiétude et allonge l'endormissement ressenti
+// (Tang, Schmidt et Harvey, 2007). Une lueur de veilleuse prend sa place.
 
 // --- Assombrir l'écran : ce que l'application peut vraiment faire.
 // Une page web ne peut pas régler la luminosité du téléphone. Elle peut poser un voile noir sur sa propre page :
@@ -515,6 +544,8 @@ function render() {
   $('#current-sound').textContent = soundName(currentSound());
   $('#listen').textContent = `Écouter « ${soundName(currentSound())} »`;
   $('#evening-label').textContent = state.evening;
+  $('#welcome').hidden = state.privacySeen;
+  document.querySelectorAll('.choice[data-screen]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.screen === state.screen)));
   showVolume();
   renderSounds();
   renderHelp();
@@ -666,10 +697,40 @@ document.addEventListener('click', (e) => {
   if (t.dataset.action === 'stop') stop();
 });
 
+// Réglages > La nuit : veilleuse ou écran éteint, enregistré tout de suite (comme le thème).
+document.querySelectorAll('.choice[data-screen]').forEach((b) => b.addEventListener('click', () => { state.screen = b.dataset.screen; save(); render(); }));
+
+// Confidentialité : le mot de bienvenue s'affiche à la première ouverture, jusqu'à « J'ai compris » ou la lecture de la page.
+$('#welcome-ok').addEventListener('click', () => { state.privacySeen = true; save(); render(); });
+// « Tout effacer » : un deuxième appui confirme. Efface les réglages (localStorage) et les sons ajoutés (IndexedDB), puis recharge.
+$('#erase').addEventListener('click', async () => {
+  const b = $('#erase');
+  if (b.dataset.ask !== '1') {
+    b.dataset.ask = '1';
+    b.textContent = 'Toucher encore pour tout effacer';
+    setTimeout(() => { b.dataset.ask = ''; b.textContent = 'Tout effacer sur ce téléphone'; }, 5000);
+    return;
+  }
+  try { localStorage.removeItem(KEY); } catch {}
+  await new Promise((ok) => { try { const r = indexedDB.deleteDatabase('detente'); r.onsuccess = r.onerror = r.onblocked = () => ok(); } catch { ok(); } });
+  $('#erase-msg').textContent = 'Tout est effacé.';
+  setTimeout(() => location.replace(location.pathname), 600);
+});
+
+// Raccourcis de l'icône (appui long sur Android) : « …#calme » ouvre « Me calmer », « …#ressources » les numéros d'aide.
+function openFromHash() {
+  const target = location.hash.slice(1);
+  if (target !== 'calme' && target !== 'ressources') return;
+  history.replaceState(null, '', location.pathname + location.search); // l'adresse redevient celle de l'accueil
+  go(target);
+}
+window.addEventListener('hashchange', openFromHash);
+
 document.querySelectorAll('.year').forEach((e) => { e.textContent = new Date().getFullYear(); }); // année du droit d'auteur : toujours l'année en cours
 applyTheme();
 renderThemes();
 render();
+openFromHash();
 loadCustom().then(() => {
   // Un son de la personne qui n'existe plus (données effacées) : retour au son par défaut. Seulement si la lecture a réussi.
   if (customLoaded && String(state.sound).startsWith('perso-') && !custom.some((s) => s.id === state.sound)) { state.sound = DEFAULTS.sound; save(); }

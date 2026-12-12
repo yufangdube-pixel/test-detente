@@ -43,7 +43,22 @@ p{margin:0}.muted{color:var(--muted)}.spacer{flex:1}
 h1{margin:12px 0 0;font:300 38px/1.1 "DM Sans",system-ui,sans-serif;letter-spacing:-.025em}
 #accueil h1{font-size:60px;line-height:1;letter-spacing:-.032em;margin-top:6px}
 .brand{font-weight:500;letter-spacing:.01em}
-#clock{font:300 76px/1 "DM Sans",system-ui,sans-serif;letter-spacing:-.02em;color:#E0D4BF;font-variant-numeric:tabular-nums}
+/* Écran de nuit : une lueur de veilleuse à la place de l'heure (regarder l'heure la nuit entretient l'inquiétude) */
+.glow{width:132px;height:132px;margin-bottom:8px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,var(--moon-hi) 0%,var(--moon-mid) 40%,var(--moon-lo) 100%);
+  box-shadow:0 0 60px 14px var(--moon-halo);opacity:.55}
+h2{margin:18px 0 0;font:400 26px/1.2 "DM Sans",system-ui,sans-serif;letter-spacing:-.015em}
+/* Mot de bienvenue (confidentialité) à la première ouverture */
+.welcome{gap:10px}
+.welcome .link{align-self:flex-start;min-height:40px;padding:0}
+/* Choix « Veilleuse » ou « Écran éteint » dans les réglages */
+.field-title{margin-top:6px;color:var(--text);font-weight:500}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.05);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.choice strong{font-weight:600}
+.choice small{color:var(--muted);font-size:15px}
+.choice[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px -12px var(--accent-glow)}
 
 /* La lune : le seul élément décoratif. Elle se lève une fois à l'ouverture, puis son halo respire très lentement. */
 .moon{position:absolute;z-index:-1;top:calc(34px + env(safe-area-inset-top));right:20px;width:108px;height:108px;border-radius:50%;pointer-events:none;

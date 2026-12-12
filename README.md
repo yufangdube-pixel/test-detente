@@ -5,21 +5,26 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v20`.
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v21` (sons : `detente-sons-v2`).
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
-- Les 6 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages.
+- Les 7 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages, confidentialité.
+- Fiabilité : les 5 sons sont gardés dans le téléphone et jouent sans réseau ; pendant le son, au choix « Veilleuse » (écran allumé, très faible) ou « Écran éteint » (le téléphone éteint l’écran, le son continue) ; la fin du son est réglée d’avance dans le moteur audio, pour qu’elle arrive même si la page s’endort.
+- Raccourcis Android (appui long sur l’icône) : « Me calmer » et « Aide ».
+- Écran de nuit sans horloge (une lueur de veilleuse à la place). Phrase « Si tu dors beaucoup moins depuis quelques nuits, parles-en à ton équipe soignante » (numéros d’aide et Réglages).
+- Écrire plutôt qu’appeler : texto au 988, texto au 535353, clavardage sur suicide.ca, texto PARLER au 686868 ; Ligne d’écoute d’espoir pour le mieux-être (Autochtones) ; lien vers Mesoutils.ca pour un plan de sécurité.
+- Confidentialité : un mot de bienvenue à la première ouverture, une page « Confidentialité » (lien sur l’accueil) et un bouton « Tout effacer sur ce téléphone ».
 - « Me calmer maintenant » (depuis l’accueil et l’écran de nuit) : respiration guidée par un cercle (4 s pour inspirer, 6 s pour expirer), « Revenir ici » (ancrage, une consigne à la fois, dont une pour les voix ou les pensées qui font peur), « Comprendre » (le cercle de la panique, comment en sortir, quand appeler le 911), et les boutons d’appel. Marche sans réseau ; rien n’est noté ni enregistré.
 - 5 sons fabriqués (sans droit d’auteur) + les sons ajoutés par la personne ; fondu d’entrée lent, fondu de sortie ; minuterie.
 - Boucle sans coupure (le son est gardé en mémoire et recollé, voir plus bas) et curseur de volume, dans Réglages et sur l’écran de nuit.
 - 3 thèmes sombres (fond en dégradés doux, lune qui se lève à l’ouverture, cartes translucides, police DM Sans) ; l’écran de nuit s’assombrit tout seul et perd ses lueurs ; mode soir/matin quand l’application est ouverte. Lisibilité mesurée sur ce qui s’affiche vraiment : tous les textes ≥ 8:1.
-- Boutons d’aide : contact de confiance, numéro d’urgence, page des numéros du Québec (911, 988, 811, Jeunesse J’écoute).
+- Boutons d’aide : contact de confiance, numéro d’urgence, page des numéros d’aide (911, 988, 811, Jeunesse J’écoute, et les options pour écrire).
 - Filtre sur le nom du contact (mots à caractère sexuel, « inconnu », « quelqu’un »…) et numéros au format `1 (418) 555-0123`, chiffres seulement.
 - Bouton « Valider » qui relit ce qui est vraiment enregistré avant de dire que c’est fait. Quand un champ est mal rempli, une fenêtre le dit (« Certains champs ne sont pas remplis correctement ») et nomme le champ.
 - Politique de sécurité de la page (CSP), licence « tous droits réservés » au nom de DIYu.
 
 **Pas encore fait**
-1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur.
+1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur. À vérifier aussi : le son continue-t-il avec « Écran éteint » (surtout sur iPhone) ? Les raccourcis Android apparaissent-ils par un appui long sur l’icône ? Les liens texto (`sms:`) ouvrent-ils bien les Messages ?
 2. Choisir le nom définitif, puis les icônes définitives.
 3. Écrire le texte de consentement et un petit guide pour les proches et les soignants.
 4. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
@@ -32,7 +37,7 @@ Les vérifications automatiques ont été faites pendant la séance de travail ;
 
 ## Fichiers (tous au même niveau, à la racine du dépôt)
 
-    index.html            6 écrans (accueil, sons, nuit, Me calmer, numéros d’aide, réglages), un seul visible à la fois
+    index.html            7 écrans (accueil, sons, nuit, Me calmer, numéros d’aide, réglages, confidentialité), un seul visible à la fois
     style.css             trois thèmes sombres (variables CSS)
     theme.js              applique le thème choisi avant l’affichage
     dm-sans.woff          la police DM Sans (lettres accentuées comprises), gardée dans l’appli
@@ -40,8 +45,8 @@ Les vérifications automatiques ont été faites pendant la séance de travail ;
     filtres.js            filtre des noms (mots refusés) et format des numéros de téléphone
     app.js                navigation, audio avec fondu, minuterie, écran allumé, réglages
     sounds.js             liste des sons (ajoute une ligne par son)
-    sw.js                 service worker : cache de l’application
-    manifest.webmanifest  nom, couleurs, icônes (installation)
+    sw.js                 service worker : garde l’application et ses sons dans le téléphone (hors ligne)
+    manifest.webmanifest  nom, couleurs, icônes, raccourcis Android (installation)
     icon-192.png          icônes provisoires à remplacer
     icon-512.png
     bruit-doux.wav        les cinq sons intégrés : bruit doux, bruit blanc (blanc-clair.wav),
@@ -71,6 +76,14 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
   - Un bouton « Écouter » lance le son choisi avec une montée courte (8 s) et ouvre l’écran de nuit. Les boutons d’appel sont aussi sur cet écran. L’écran reste allumé tant que « Me calmer » est ouvert ; rien n’est enregistré.
   - « Retour » remonte le chemin parcouru (accueil → Me calmer → numéros → Retour → Me calmer → Retour → accueil).
   - Sources des textes (décembre 2026) : Québec.ca, « Trouble panique » (crises pas dangereuses sur le plan médical ; rester sur place, s’asseoir, respirer lentement) ; fiches d’autosoins C3 et C4 du CIUSSS de la Mauricie-et-du-Centre-du-Québec (« réaction d’alarme du système nerveux », sensations désagréables mais pas dangereuses) ; Rethink Mental Illness, « How do I manage a panic attack? » (laisser passer, expirer plus longtemps, s’ancrer avec 3 choses, quand appeler les secours) ; Mind, « Managing voices » (musique, livres audio, ancrage, objet à tenir). **À faire valider par des cliniciens avant les tests.**
+- Pendant le son (Réglages > La nuit) : « Veilleuse » (par défaut) garde l’écran allumé, très faible (Screen Wake Lock) ; « Écran éteint » laisse le téléphone éteindre l’écran, le son continue. Par défaut « Veilleuse », parce qu’on n’a pas encore vérifié sur iPhone que le son continue écran verrouillé.
+- Fin du son : deux réglages de volume en chaîne dans `app.js` (`gain` pour la montée, le volume et « Quitter » ; `endGain` pour la fin). Au lancement, `scheduleEnd()` inscrit dans le moteur audio la descente de fin (30 s) et l’arrêt du son, à l’heure prévue. Ainsi la fin arrive même si la page est mise en veille (écran éteint), alors que les minuteries JavaScript peuvent être suspendues.
+- Écran de nuit sans horloge : surveiller l’heure la nuit augmente l’inquiétude et allonge l’endormissement ressenti (Tang, Schmidt et Harvey, 2007). Une lueur de veilleuse la remplace.
+- Raccourcis Android : le manifeste déclare `shortcuts` (`./#calme` et `./#ressources`). Un appui long sur l’icône les montre (Chrome et Samsung Internet sur Android ; pas sur iPhone). L’appli lit l’adresse au démarrage et à chaque changement (`openFromHash` dans `app.js`), ouvre l’écran voulu, puis nettoie l’adresse.
+- Écrire plutôt qu’appeler (page des numéros d’aide), vérifié en décembre 2026 : texto au 988 (24 h sur 24, en français, 988.ca) ; texto au 535353 et clavardage sur suicide.ca (24 h sur 24, Québec.ca) ; texto PARLER au 686868 (Jeunesse, J’écoute). Les liens `sms:` ouvrent l’appli Messages ; rien n’est envoyé sans que la personne appuie sur Envoyer.
+- Ligne d’écoute d’espoir pour le mieux-être (Services aux Autochtones Canada) : 1 855 242-3310, 24 h sur 24, en français ou en anglais (cri, ojibwé et inuktitut sur demande), clavardage sur hopeforwellness.ca. Pour tous les Autochtones du Canada.
+- Mesoutils.ca (CETI-SMDI et AQPS) : plan de sécurité à remplir seul, avec un proche ou un intervenant, 14 ans et plus. Ce n’est pas un service de crise : pour écrire à un intervenant tout de suite, c’est suicide.ca ou le 535353.
+- Confidentialité : un mot de bienvenue s’affiche à la première ouverture (« Tout reste sur ce téléphone… ») jusqu’à « J’ai compris » ou la lecture de la page « Confidentialité » (`privacySeen`). La page dit ce qui est gardé et où, que rien n’est envoyé, que GitHub (l’hébergeur) enregistre l’adresse IP des visiteurs, et que les services d’aide ont leurs propres règles. « Tout effacer sur ce téléphone » (deux appuis) efface `localStorage` et la base IndexedDB `detente`, puis recharge.
 - Volume : un curseur de 5 à 100 % (70 % au départ), dans Réglages et sur l’écran de nuit, qui agit en direct et reste enregistré. Le curseur suit l’oreille (le gain est le carré du pourcentage : `levelOf` dans `app.js`) ; si on le bouge pendant la montée du son, la montée continue vers le nouveau niveau, sans saut. Il s’ajoute aux boutons de volume du téléphone, qu’il ne remplace pas.
 - Boucle sans coupure : une balise `<audio loop>` laisse un petit silence ou un « clic » à chaque tour, surtout sur téléphone. L’appli décode donc le son en mémoire (`decodeAudioData`) et le rejoue avec un `AudioBufferSourceNode` en mode `loop`, qui recolle la fin au début sans blanc. Le décodeur abîme un peu les bords du son : le raccord est donc lissé par un fondu enchaîné, de 20 ms pour les sons intégrés (déjà périodiques) et de 3 s au plus pour un son ajouté par la personne (le son est alors raccourci d’autant). Un son de plus de 120 s (ou de durée inconnue) n’est pas gardé en mémoire : il joue avec `<audio loop>`, et son raccord n’est pas lissé. Si le décodage échoue, l’appli retombe aussi sur `<audio loop>`.
 - « Bruit doux » a été refait en décembre 2026 : plus rond (peu d’aigus), environ 5 dB plus bas à l’oreille que l’ancienne version, 16 s au lieu de 8 s. Les sons intégrés sont de petits fichiers en bruit calculé sur une période exacte (leur fin se raccorde à leur début). Le programme qui les fabrique est `gen_sons.py` (Python avec numpy) : `python3 -I gen_sons.py un-dossier` réécrit les cinq `.wav`, identiques à ceux du dépôt (graine fixe). Il ne sert pas à l’application : il n’est pas dans la liste du service worker.
@@ -82,7 +95,7 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Filtre des noms (`filtres.js`) : le nom du contact est refusé s’il contient un mot à caractère sexuel ou un mot qui désigne une personne inconnue (« inconnu », « quelqu’un », « personne »…), même avec des accents, des majuscules, des chiffres à la place des lettres (s@lope) ou des lettres espacées (p.u.t.e). Le nom ne peut contenir que des lettres (avec accents : ç, ë, é…), des espaces et le trait d’union (Jean-Pierre) : pas de chiffres, pas de point, d’apostrophe ni de parenthèses. Un chiffre ou un symbole tapé disparaît aussitôt et la fenêtre « Le champ « Nom du contact » est incorrect » s’ouvre ; 30 caractères au plus. Quand un champ est refusé, un message rouge apparaît sous lui et une fenêtre (`<dialog id="popup">`) s’ouvre ; « Corriger » ou Échap la ferme et ramène dans le champ. Le même filtre cache un nom de fichier sonore à caractère sexuel (le son s’appelle alors « Mon son »). **Limite :** une liste de mots ne peut pas savoir qui est une personne « inconnue » ni attraper toutes les façons d’écrire un mot ; de rares vrais prénoms peuvent être refusés (par exemple « Dick »). Pour ajouter ou retirer un mot, modifie les listes `SEXUEL` et `INCONNU` en haut de `filtres.js`.
 - Numéros d’aide (page à part) : 911, 988 (appel ou texto), 811 option 2 (Info-Social) et Jeunesse, J’écoute. Vérifiés en décembre 2026 sur Canada.ca et Québec.ca ; à revérifier de temps en temps. Ce sont des numéros du Québec.
 - Soir et Matin : quand l’application est ouverte, un voile noir l’assombrit à l’heure du soir (jusqu’à 30 % de moins) et elle retrouve sa clarté à l’heure du matin. Elle ne peut pas changer la luminosité du téléphone et ne s’ouvre pas toute seule. L’écran de nuit s’assombrit de lui-même après 30 secondes ; un toucher le réveille un moment.
-- L’audio n’est pas mis en cache hors ligne : l’appli s’ouvre sans réseau, mais le son intégré ne joue pas (les sons ajoutés par la personne, eux, sont dans l’appareil et jouent sans réseau).
+- Hors ligne : le service worker garde l’application (cache `detente-vNN`) et les 5 sons (cache `detente-sons-v2`, environ 3,4 Mo, téléchargés une fois). Si un son manque (réseau coupé à l’installation), il est gardé la première fois qu’il joue avec le réseau. Les sons ajoutés par la personne sont dans l’appareil (IndexedDB) et jouent toujours sans réseau. **Si tu changes un fichier son, change aussi `SOUNDS_CACHE` dans `sw.js`** (`detente-sons-v2` devient `detente-sons-v3`), sinon les téléphones gardent l’ancien son.
 
 ## Sécurité
 
@@ -109,7 +122,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v20` devient `detente-v21`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v21` devient `detente-v22`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 

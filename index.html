@@ -19,6 +19,12 @@
     <div class="moon" aria-hidden="true"></div>
     <p class="muted brand">Détente</p>
     <h1>Bonsoir.</h1>
+    <div class="card welcome" id="welcome" hidden>
+      <strong>Bienvenue</strong>
+      <p>Tout reste sur ce téléphone : pas de compte, rien n’est envoyé, personne ne voit ce que tu fais ici.</p>
+      <button class="btn" type="button" id="welcome-ok">J’ai compris</button>
+      <button class="link" type="button" data-go="confidentialite">Lire la confidentialité</button>
+    </div>
     <p class="muted">Rien à faire ce soir. Quand elle est ouverte, l’application s’assombrit à <span id="evening-label">22:00</span>.</p>
     <div class="card"><span class="muted">Ce soir</span><strong id="current-sound"></strong></div>
     <p class="muted" id="home-msg" role="status"></p>
@@ -29,9 +35,10 @@
     <div class="aide">
       <a class="btn help help-contact"></a>
       <a class="link help-urgence"></a>
-      <button class="link help-more" data-go="ressources">Autres numéros d’aide</button>
+      <button class="link help-more" data-go="ressources">Autres numéros d’aide et texto</button>
     </div>
     <button class="link" data-go="reglages">Réglages</button>
+    <button class="link" data-go="confidentialite">Confidentialité</button>
     <p class="muted copyright">© <span class="year"></span> DIYu. Tous droits réservés.</p>
   </section>
 
@@ -49,9 +56,9 @@
 
   <section id="nuit" hidden>
     <div class="spacer"></div>
-    <p id="clock"></p>
+    <div class="glow" aria-hidden="true"></div>
     <h1>Tout est calme.</h1>
-    <p class="muted">L’écran s’assombrit doucement. Touche-le pour le réveiller.</p>
+    <p class="muted" id="night-mode-note">L’écran s’assombrit doucement. Touche-le pour le réveiller.</p>
     <p class="muted" id="night-note"></p>
     <div class="spacer"></div>
     <label class="vol night-vol">Volume
@@ -61,7 +68,7 @@
       <button class="btn calm-btn" data-go="calme">Me calmer maintenant</button>
       <a class="btn help help-contact"></a>
       <a class="link help-urgence"></a>
-      <button class="link help-more" data-go="ressources">Autres numéros d’aide</button>
+      <button class="link help-more" data-go="ressources">Autres numéros d’aide et texto</button>
     </div>
     <button class="link" data-action="stop">Quitter</button>
   </section>
@@ -79,7 +86,7 @@
       <div class="breath" aria-hidden="true"><div class="orb" id="orb"></div></div>
       <p class="phase" id="phase" aria-live="polite">Inspire</p>
       <p class="muted count" id="count" aria-hidden="true">1</p>
-      <p class="muted">Expire plus longtemps que tu inspires. Si respirer comme ça te dérange, arrête et essaie « Revenir ici ».</p>
+      <p class="muted">Expire plus longtemps que tu inspires. Si respirer comme ça te dérange, arrête et essaie « Revenir ici ».</p>
     </div>
 
     <div class="panel" id="p-ici" role="tabpanel" aria-labelledby="tab-ici" hidden>
@@ -93,7 +100,7 @@
       <h1>Le cercle de la panique</h1>
       <ol class="cycle">
         <li>Ton corps s’emballe : le cœur bat vite, le souffle est court, la tête tourne.</li>
-        <li>Tu penses : « Il m’arrive quelque chose de grave. »</li>
+        <li>Tu penses : « Il m’arrive quelque chose de grave. »</li>
         <li>La peur monte.</li>
         <li>La peur fait battre ton cœur encore plus vite… et le cercle recommence.</li>
       </ol>
@@ -112,7 +119,7 @@
     <div class="aide">
       <a class="btn help help-contact"></a>
       <a class="link help-urgence"></a>
-      <button class="link help-more" data-go="ressources">Autres numéros d’aide</button>
+      <button class="link help-more" data-go="ressources">Autres numéros d’aide et texto</button>
     </div>
   </section>
 
@@ -127,8 +134,62 @@
       <li><a class="num" href="tel:18006686868"><span><strong>Jeunesse, J’écoute</strong><small>1 800 668-6868 · de 5 à 29 ans · 24 h sur 24 · texto : PARLER au 686868</small></span><em>Appeler</em></a></li>
     </ul>
     <p class="muted">Au 811, le menu te demande de choisir : option 2 pour parler de ce que tu vis, option 1 pour une question de santé.</p>
+
+    <h2 id="ecrire">Écrire plutôt qu’appeler</h2>
+    <p class="muted">Quand parler est trop difficile, à cause des voix ou de l’angoisse, tu peux écrire. Une personne formée te répond.</p>
+    <ul class="nums">
+      <li><a class="num" href="sms:988"><span><strong>Texto au 988</strong><small>Crise de suicide · 24 h sur 24 · en français</small></span><em>Écrire</em></a></li>
+      <li><a class="num" href="sms:535353"><span><strong>Texto au 535353</strong><small>Prévention du suicide au Québec · 24 h sur 24</small></span><em>Écrire</em></a></li>
+      <li><a class="num" href="https://suicide.ca" target="_blank" rel="noopener noreferrer"><span><strong>Clavarder sur suicide.ca</strong><small>Avec un intervenant · 24 h sur 24 · ouvre le site</small></span><em>Ouvrir</em></a></li>
+      <li><a class="num" href="sms:686868?&amp;body=PARLER"><span><strong>Texto PARLER au 686868</strong><small>Jeunesse, J’écoute · de 5 à 29 ans · 24 h sur 24</small></span><em>Écrire</em></a></li>
+    </ul>
+
+    <h2>Pour les Autochtones</h2>
+    <ul class="nums">
+      <li><a class="num" href="tel:18552423310"><span><strong>Ligne d’écoute d’espoir pour le mieux-être</strong><small>1 855 242-3310 · 24 h sur 24 · en français ou en anglais ; en cri, en ojibwé et en inuktitut sur demande</small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="https://www.hopeforwellness.ca" target="_blank" rel="noopener noreferrer"><span><strong>Clavarder avec la Ligne d’espoir</strong><small>hopeforwellness.ca · en français ou en anglais · ouvre le site</small></span><em>Ouvrir</em></a></li>
+    </ul>
+
+    <h2>Un plan pour les moments difficiles</h2>
+    <ul class="nums">
+      <li><a class="num" href="https://mesoutils.ca" target="_blank" rel="noopener noreferrer"><span><strong>Mesoutils.ca</strong><small>Un plan de sécurité à remplir seul, avec un proche ou un intervenant · 14 ans et plus · ouvre le site</small></span><em>Ouvrir</em></a></li>
+    </ul>
+
+    <div class="card">
+      <strong>Le sommeil, un signal</strong>
+      <p>Si tu dors beaucoup moins depuis quelques nuits, parles-en à ton équipe soignante. Un sommeil qui change peut annoncer que ça va moins bien.</p>
+    </div>
     <div class="spacer"></div>
-    <p class="muted">Ces numéros sont ceux du Québec. Rien n’est composé tant que tu n’appuies pas toi-même.</p>
+    <p class="muted">Ces numéros sont ceux du Québec. Rien n’est composé tant que tu n’appuies pas toi-même. Les services d’aide sont offerts par d’autres organismes : leurs propres règles de confidentialité s’appliquent.</p>
+  </section>
+
+  <section id="confidentialite" hidden>
+    <button class="link" data-go="back">← Retour</button>
+    <h1>Confidentialité</h1>
+    <p>En bref : tout reste sur ce téléphone. L’application n’envoie rien, à personne.</p>
+    <div class="card">
+      <strong>Ce qui est gardé, et où</strong>
+      <p>Tes réglages, le nom et le numéro de ton contact de confiance, et les sons que tu ajoutes. Ils restent sur ce téléphone, dans le navigateur.</p>
+    </div>
+    <div class="card">
+      <strong>Ce qui n’est jamais envoyé</strong>
+      <p>Rien. Pas de compte, pas de publicité, pas de traceur, pas de statistiques. Personne ne voit ce que tu fais dans l’application, pas même la personne qui l’a créée.</p>
+    </div>
+    <div class="card">
+      <strong>Les appels et les textos</strong>
+      <p>Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même. Les services d’aide (911, 988, suicide.ca, Mesoutils.ca…) ont leurs propres règles de confidentialité.</p>
+    </div>
+    <div class="card">
+      <strong>L’hébergement</strong>
+      <p>L’application se télécharge depuis GitHub. Comme beaucoup d’hébergeurs, GitHub enregistre l’adresse IP des visiteurs, pour la sécurité.</p>
+    </div>
+    <div class="card">
+      <strong>Tout effacer</strong>
+      <p>Efface de ce téléphone tes réglages, ton contact et les sons que tu as ajoutés.</p>
+      <button class="btn" type="button" id="erase">Tout effacer sur ce téléphone</button>
+      <p class="muted" id="erase-msg" role="status"></p>
+    </div>
+    <p class="muted">Détente aide à traverser un moment difficile. Elle ne remplace pas un soin. En cas de danger, appelle le 911.</p>
   </section>
 
   <section id="reglages" hidden>
@@ -143,13 +204,20 @@
       <label>Nom de mon contact de confiance<input id="contact" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Par exemple : Maman"><span class="field-msg" id="contact-msg" role="status"></span></label>
       <label>Son numéro de téléphone<input id="contact-tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="1 (___) ___-____"><span class="field-msg" id="contact-tel-msg" role="status"></span></label>
       <label>Numéro d’urgence local (facultatif)<input id="emergency" type="tel" inputmode="numeric" autocomplete="off" placeholder="911"><span class="field-msg" id="emergency-msg" role="status"></span></label>
-      <p class="muted">Écris le nom d’une personne que tu connais bien, avec des lettres seulement (accents et trait d’union permis, pas de chiffres). Les numéros ont 10 chiffres (Canada et États-Unis) ; pour l’urgence, 3 chiffres comme 911 sont aussi acceptés. Avec ces numéros, un bouton « Appeler » apparaît sur l’écran d’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
+      <p class="muted">Écris le nom d’une personne que tu connais bien, avec des lettres seulement (accents et trait d’union permis, pas de chiffres). Les numéros ont 10 chiffres (Canada et États-Unis) ; pour l’urgence, 3 chiffres comme 911 sont aussi acceptés. Avec ces numéros, un bouton « Appeler » apparaît sur l’écran d’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
     </div>
     <div class="card">
       <strong>La nuit</strong>
       <label>Soir : l’application s’assombrit à<input id="evening" type="time"></label>
       <label>Matin : elle retrouve sa clarté à<input id="morning" type="time"></label>
       <p class="muted">Cela ne change pas la luminosité du téléphone, seulement celle de l’application, et seulement quand elle est ouverte. Pour qu’elle s’ouvre toute seule le soir, utilise une automatisation du téléphone (Raccourcis sur iPhone, Routines sur Android).</p>
+      <p class="field-title" id="screen-label">Pendant le son</p>
+      <div class="choices" role="radiogroup" aria-labelledby="screen-label">
+        <button type="button" class="choice" role="radio" data-screen="veilleuse" aria-checked="true"><strong>Veilleuse</strong><small>L’écran reste allumé, très faible.</small></button>
+        <button type="button" class="choice" role="radio" data-screen="eteint" aria-checked="false"><strong>Écran éteint</strong><small>Ton téléphone éteint l’écran ; le son continue.</small></button>
+      </div>
+      <p class="muted">Si le son s’arrête quand l’écran s’éteint sur ton téléphone, choisis « Veilleuse ».</p>
+      <p class="muted">Tu dors beaucoup moins depuis quelques nuits ? Parles-en à ton équipe soignante.</p>
     </div>
     <div class="card">
       <strong>Le son</strong>
