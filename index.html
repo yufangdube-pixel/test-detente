@@ -53,6 +53,9 @@
     <p class="muted">L’écran s’assombrit doucement. Touche-le pour le réveiller.</p>
     <p class="muted" id="night-note"></p>
     <div class="spacer"></div>
+    <label class="vol night-vol">Volume
+      <span class="vol-row"><input id="volume-night" type="range" min="5" max="100" step="5"><output id="volume-night-out" for="volume-night"></output></span>
+    </label>
     <div class="aide">
       <a class="btn help help-contact"></a>
       <a class="link help-urgence"></a>
@@ -98,6 +101,10 @@
     </div>
     <div class="card">
       <strong>Le son</strong>
+      <label class="vol">Volume
+        <span class="vol-row"><input id="volume" type="range" min="5" max="100" step="5"><output id="volume-out" for="volume"></output></span>
+      </label>
+      <p class="muted">Le volume de l’application s’ajoute à celui des boutons de ton téléphone. Tu peux aussi le changer sur l’écran de nuit, pendant que le son joue.</p>
       <label>Durée du son (minutes)<input id="timer" type="number" min="5" max="180" step="5"></label>
       <label>Montée du son au début (secondes)<input id="fade" type="number" min="5" max="120" step="5"></label>
     </div>

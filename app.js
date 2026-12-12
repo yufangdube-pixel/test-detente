@@ -1,13 +1,19 @@
 // Détente : tout reste dans l'appareil (localStorage et IndexedDB). Aucun réseau, aucun traceur.
 const KEY = 'detente:v1';
 const THEMES = [{ id: 'nuit', name: 'Nuit' }, { id: 'foret', name: 'Forêt' }, { id: 'crepuscule', name: 'Crépuscule' }];
-const DEFAULTS = { sound: SOUNDS[0].id, theme: 'nuit', evening: '22:00', morning: '07:00', timerMin: 45, fadeIn: 30, contact: '', contactTel: '', emergency: '' };
-const LIMITS = { timerMin: [5, 180], fadeIn: [5, 120] };
+const DEFAULTS = { sound: SOUNDS[0].id, theme: 'nuit', evening: '22:00', morning: '07:00', timerMin: 45, fadeIn: 30, volume: 70, contact: '', contactTel: '', emergency: '' };
+const LIMITS = { timerMin: [5, 180], fadeIn: [5, 120], volume: [5, 100] };
 const $ = (s) => document.querySelector(s);
 
-// Le son final, le point de départ du fondu et la durée des descentes.
-const LEVEL = 0.8;
-const FLOOR = 0.004;  // le fondu est exponentiel (de FLOOR à LEVEL) : l'oreille perçoit alors un volume qui monte régulièrement
+// Le volume réglé par la personne (curseur de 5 à 100 %), le point de départ du fondu et la durée des descentes.
+const FLOOR = 0.004;  // le fondu est exponentiel (de FLOOR au volume choisi) : l'oreille perçoit alors un volume qui monte régulièrement
+// Le curseur suit l'oreille, qui entend le volume de façon logarithmique : à 50 %, le son paraît à peu près moitié moins fort qu'à 100 %.
+const levelOf = (percent) => Math.max(FLOOR, (percent / 100) ** 2);
+// Un volume venu du disque ou du curseur : entier entre 5 et 100 ; ce qui n'est pas un nombre redonne le volume par défaut.
+function cleanVolume(x) {
+  const n = typeof x === 'number' ? x : parseFloat(x);
+  return Number.isFinite(n) ? Math.min(LIMITS.volume[1], Math.max(LIMITS.volume[0], Math.round(n))) : DEFAULTS.volume;
+}
 const FADE_QUIT = 5;  // secondes de descente quand la personne touche « Quitter »
 const FADE_END = 30;  // secondes de descente à la fin de la durée choisie
 
@@ -17,6 +23,7 @@ function load() {
   if (!THEMES.some((t) => t.id === s.theme)) s.theme = DEFAULTS.theme;
   // Un son qui n'existe plus (ancien nom) revient au son par défaut ; les sons de la personne sont vérifiés plus tard.
   if (!String(s.sound).startsWith('perso-') && !SOUNDS.some((x) => x.id === s.sound)) s.sound = DEFAULTS.sound;
+  s.volume = cleanVolume(s.volume);
   // Nom et numéros déjà gardés : on les remet au format actuel ; ce qui n'est pas valable est effacé (filtres.js).
   s.contact = Filtres.safeName(s.contact);
   const tel = Filtres.checkTel(s.contactTel, false), urg = Filtres.checkTel(s.emergency, true);
@@ -90,16 +97,17 @@ async function loadCustom() {
     customLoaded = true;
   } catch { custom = []; }
 }
-// Vérifie que le téléphone sait lire le fichier. Si le navigateur ne répond pas à temps (c'est parfois le cas sur iPhone), on l'accepte.
-function readable(blob) {
+// Vérifie que le téléphone sait lire le fichier et mesure sa durée. Si le navigateur ne répond pas à temps (c'est parfois le cas sur iPhone),
+// on accepte le fichier sans connaître sa durée (seconds = NaN).
+function probe(blob) {
   return new Promise((ok) => {
     const a = new Audio();
     const u = URL.createObjectURL(blob);
     const end = (v) => { clearTimeout(t); a.onloadedmetadata = a.onerror = null; URL.revokeObjectURL(u); ok(v); };
-    const t = setTimeout(() => end(true), 4000);
+    const t = setTimeout(() => end({ ok: true, seconds: NaN }), 4000);
     a.preload = 'metadata';
-    a.onloadedmetadata = () => end(true);
-    a.onerror = () => end(false);
+    a.onloadedmetadata = () => end({ ok: true, seconds: a.duration });
+    a.onerror = () => end({ ok: false, seconds: NaN });
     a.src = u;
   });
 }
@@ -113,7 +121,8 @@ async function addFiles(files) {
   let renamed = false;
   for (const f of files) {
     if (f.size > MAX_MB * 1048576) { refused.push(`${f.name} : trop lourd (${MAX_MB} Mo au maximum)`); continue; }
-    if (!(await readable(f))) { refused.push(`${f.name} : ce format n'est pas lu par ton téléphone`); continue; }
+    const info = await probe(f);
+    if (!info.ok) { refused.push(`${f.name} : ce format n'est pas lu par ton téléphone`); continue; }
     let name = f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Mon son';
     if (Filtres.blockedBy(name) === 'sexuel') { name = 'Mon son'; renamed = true; }
     const s = {
@@ -121,6 +130,7 @@ async function addFiles(files) {
       name,
       desc: 'Ajouté par toi',
       blob: f,
+      seconds: Number.isFinite(info.seconds) ? info.seconds : null, // gardée pour choisir, au lancement, la lecture sans coupure
       added: Date.now(),
     };
     try { await dbDo('readwrite', (st) => st.put(s)); custom.push(s); added.push(s); }
@@ -142,13 +152,21 @@ async function removeCustom(id) {
   render();
 }
 
-// --- Audio. On passe par Web Audio (GainNode) car sur iPhone audio.volume est en lecture seule : le fondu ne marcherait pas autrement.
+// --- Audio. On passe par Web Audio (GainNode) car sur iPhone audio.volume est en lecture seule : ni le fondu ni le volume ne marcheraient autrement.
+// La boucle : un son court est décodé en mémoire puis rejoué par un AudioBufferSourceNode en mode « loop », qui recolle la fin au début
+// sans le moindre blanc. Une balise <audio loop> laisse, elle, un petit silence ou un « clic » à chaque tour, surtout sur téléphone.
+// Les sons longs (plus de MAX_LOOP_SEC) restent lus par <audio loop> : le tour est rare, et les garder en mémoire pèserait trop lourd.
 const audio = new Audio();
 audio.loop = true;
-let ctx, gain, stopTimer, pauseTimer, wakeLock, blobUrl, running = false;
+let ctx, gain, src, loopMemo, stopTimer, pauseTimer, wakeLock, blobUrl, running = false, starting = false, fadeEnd = 0;
+const MAX_LOOP_SEC = 120; // un son de 120 s occupe environ 45 Mo une fois décodé
+const XFADE_OWN = 3;      // secondes de fondu enchaîné qui recollent la fin d'un son ajouté à son début (au plus le quart du son)
+const XFADE_BUILTIN = 0.02; // les sons intégrés sont déjà périodiques : seulement de quoi effacer un éventuel défaut au raccord
 
 function setupAudio() {
   if (ctx) return;
+  // iPhone : par défaut l'interrupteur « silence » coupe le son de Web Audio ; « playback » le laisse jouer comme un lecteur de musique.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   gain = ctx.createGain();
   gain.gain.value = 0;
@@ -163,6 +181,65 @@ function fade(target, seconds) {
   gain.gain.setValueAtTime(from, t);
   gain.gain.exponentialRampToValueAtTime(Math.max(target, FLOOR), t + seconds);
   if (target <= 0) gain.gain.setValueAtTime(0, t + seconds);
+  fadeEnd = t + seconds;
+}
+// La personne change le volume pendant que le son joue : on glisse vers le nouveau niveau, sans saut.
+// Si le fondu d'entrée n'est pas fini, on garde son heure d'arrivée (le volume continue de monter, vers le nouveau but).
+function retarget() {
+  if (!gain || !running) return;
+  const rest = fadeEnd - ctx.currentTime;
+  fade(levelOf(state.volume), rest > 1 ? rest : 0.25);
+}
+
+// Raccord de la boucle. Sur `x` échantillons, la fin du son s'efface pendant que le début monte (fondu « à puissance égale », sans bosse de volume
+// pour du bruit). Le son obtenu est plus court de `x` échantillons, et son dernier échantillon est suivi, sans saut, par le premier.
+function loopable(buf, seconds) {
+  const n = buf.length, x = Math.min(Math.round(seconds * buf.sampleRate), Math.floor(n / 4)), m = n - x;
+  if (x < 8) return buf;
+  const out = ctx.createBuffer(buf.numberOfChannels, m, buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const a = buf.getChannelData(c), b = out.getChannelData(c);
+    b.set(a.subarray(0, m));
+    for (let i = 0; i < x; i++) {
+      const t = (i / x) * (Math.PI / 2);
+      b[i] = a[i] * Math.sin(t) + a[m + i] * Math.cos(t);
+    }
+  }
+  return out;
+}
+const decode = (data) => new Promise((ok, ko) => { const p = ctx.decodeAudioData(data, ok, ko); if (p && p.catch) p.catch(ko); });
+// Retourne le son prêt à boucler, ou null s'il est trop long (alors lu par <audio loop>). Le dernier son préparé reste en mémoire.
+async function loopBuffer(s) {
+  if (loopMemo?.id === s.id) return loopMemo.buf;
+  let data;
+  if (s.blob) {
+    const sec = s.seconds ?? (await probe(s.blob)).seconds; // les sons ajoutés avant cette version n'ont pas encore leur durée
+    if (!(sec <= MAX_LOOP_SEC)) { loopMemo = { id: s.id, buf: null }; return null; } // trop long, ou durée inconnue
+    data = await s.blob.arrayBuffer();
+  } else {
+    const r = await fetch(s.file);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    data = await r.arrayBuffer();
+  }
+  const raw = await decode(data);
+  const buf = raw.duration > MAX_LOOP_SEC ? null : loopable(raw, s.blob ? XFADE_OWN : XFADE_BUILTIN);
+  loopMemo = { id: s.id, buf };
+  return buf;
+}
+function halt() { // arrête tout ce qui joue, tout de suite
+  try { src?.stop(); src?.disconnect(); } catch {}
+  src = null;
+  audio.pause();
+}
+async function play(s) {
+  halt();
+  try {
+    const buf = await loopBuffer(s);
+    if (buf) { src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(gain); src.start(); return true; }
+  } catch (e) { console.warn('Lecture sans coupure impossible, lecture simple :', e); }
+  audio.src = sourceOf(s);
+  try { await audio.play(); return true; }
+  catch (e) { console.warn('Son introuvable ou bloqué :', e); return false; }
 }
 async function lockScreen() {
   try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
@@ -174,7 +251,7 @@ function endSound(seconds) {
   clearTimeout(pauseTimer);
   if (gain) fade(0, seconds);
   // On garde la minuterie pour pouvoir l'annuler si la personne relance avant la fin du fondu.
-  pauseTimer = setTimeout(() => audio.pause(), seconds * 1000 + 300);
+  pauseTimer = setTimeout(halt, seconds * 1000 + 300);
 }
 function sourceOf(s) {
   if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
@@ -184,18 +261,17 @@ function sourceOf(s) {
 
 // Le premier appui sur le bouton est le geste exigé par le navigateur pour lancer un son.
 async function start() {
+  if (starting) return; // un deuxième appui pendant le chargement ne relance rien
+  starting = true;
   clearTimeout(pauseTimer); // annule l'arrêt différé d'une session précédente
-  $('#home-msg').textContent = '';
   setupAudio();
   await ctx.resume();
-  audio.src = sourceOf(currentSound());
-  try { await audio.play(); }
-  catch (e) {
-    console.warn('Son introuvable ou bloqué :', e);
-    $('#home-msg').textContent = 'Ce son ne peut pas être lu pour le moment. Essaie un autre son.';
-    return;
-  }
-  fade(LEVEL, state.fadeIn);
+  $('#home-msg').textContent = 'Le son se charge…'; // sur un réseau lent, le chargement peut prendre quelques secondes
+  let ok;
+  try { ok = await play(currentSound()); } finally { starting = false; }
+  $('#home-msg').textContent = ok ? '' : 'Ce son ne peut pas être lu pour le moment. Essaie un autre son.';
+  if (!ok) return;
+  fade(levelOf(state.volume), state.fadeIn);
   running = true;
   clearTimeout(stopTimer);
   // À la fin de la durée : le son s'éteint en fondu, l'écran peut s'éteindre, on reste sur l'écran sombre.
@@ -209,7 +285,9 @@ async function start() {
 function stop() { endSound(FADE_QUIT); unlockScreen(); running = false; show('accueil'); }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && running && !wakeLock) lockScreen();
+  if (document.visibilityState !== 'visible' || !running) return;
+  if (!wakeLock) lockScreen();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); // un appel téléphonique ou une autre appli peut avoir mis le son en pause
 });
 
 // --- Horloge de l'écran de nuit
@@ -321,16 +399,28 @@ function renderHelp() {
     }
   });
 }
+// Volume : deux curseurs (Réglages et écran de nuit) qui montrent toujours la même valeur.
+const VOLUME_IDS = ['volume', 'volume-night'];
+function showVolume() {
+  VOLUME_IDS.forEach((id) => {
+    const el = $('#' + id);
+    if (el.value !== String(state.volume)) el.value = state.volume; // pas de réécriture pendant que le doigt déplace le curseur
+    el.setAttribute('aria-valuetext', state.volume + ' %');
+    el.style.setProperty('--pct', ((state.volume - LIMITS.volume[0]) / (LIMITS.volume[1] - LIMITS.volume[0]) * 100).toFixed(1) + '%');
+    $('#' + id + '-out').textContent = state.volume + ' %';
+  });
+}
 function render() {
   $('#current-sound').textContent = soundName(currentSound());
   $('#evening-label').textContent = state.evening;
+  showVolume();
   renderSounds();
   renderHelp();
   updateVeil();
 }
 
 // --- Réglages : chaque champ est enregistré dès qu'il change
-const fields = { evening: 'evening', morning: 'morning', timer: 'timerMin', fade: 'fadeIn', contact: 'contact', 'contact-tel': 'contactTel', emergency: 'emergency' };
+const fields = { evening: 'evening', morning: 'morning', timer: 'timerMin', fade: 'fadeIn', volume: 'volume', contact: 'contact', 'contact-tel': 'contactTel', emergency: 'emergency' };
 // Les champs « contact », « contact-tel » et « emergency » ont un message d'erreur à eux (<span id="…-msg">).
 const checked = { contact: (v) => Filtres.checkName(v), contactTel: (v) => Filtres.checkTel(v, false), emergency: (v) => Filtres.checkTel(v, true) };
 function fieldMsg(id, text) { const m = $('#' + id + '-msg'); if (m) m.textContent = text || ''; }
@@ -378,7 +468,7 @@ function commitField(id, key) {
     return '';
   }
   const lim = LIMITS[key];
-  state[key] = lim ? Math.min(lim[1], Math.max(lim[0], Number(el.value) || DEFAULTS[key])) : el.value;
+  state[key] = key === 'volume' ? cleanVolume(el.value) : lim ? Math.min(lim[1], Math.max(lim[0], Number(el.value) || DEFAULTS[key])) : el.value;
   if (lim) el.value = state[key];
   return '';
 }
@@ -391,6 +481,17 @@ syncFields();
 for (const [id, key] of Object.entries(fields)) {
   $('#' + id).addEventListener('change', () => { const p = commitField(id, key); save(); render(); clearConfirmation(); if (p) warn([id]); });
 }
+// Volume : le son suit le curseur pendant qu'on le déplace ; la valeur est gardée quand on le relâche.
+// Le curseur de Réglages passe aussi par `fields` (relâché → commitField, save, render) ; celui de l'écran de nuit a son propre `change`.
+VOLUME_IDS.forEach((id) => {
+  const el = $('#' + id);
+  el.addEventListener('input', () => {
+    state.volume = cleanVolume(el.value);
+    showVolume();
+    retarget();
+  });
+});
+$('#volume-night').addEventListener('change', () => { save(); render(); });
 // Nom : seulement des lettres (avec accents), des espaces et le trait d'union. Un chiffre ou un symbole tapé disparaît aussitôt, et la fenêtre d’avertissement s’ouvre.
 $('#contact').addEventListener('input', (e) => {
   const el = e.target, raw = el.value, cleaned = Filtres.cleanName(raw);

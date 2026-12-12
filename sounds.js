@@ -2,7 +2,7 @@
 // (La personne peut aussi ajouter ses propres sons depuis l'écran « Changer le son » : ils restent sur son téléphone.)
 // Les cinq sons ci-dessous sont fabriqués par calcul : aucun droit d'auteur, et ils bouclent sans coupure.
 const SOUNDS = [
-  { id: 'bruit-doux', name: 'Bruit doux', desc: 'Un voile sonore constant', file: 'bruit-doux.wav' },
+  { id: 'bruit-doux', name: 'Bruit doux', desc: 'Un voile sonore rond et discret', file: 'bruit-doux.wav' },
   { id: 'blanc-clair', name: 'Bruit blanc', desc: 'Plus clair, très régulier', file: 'blanc-clair.wav' },
   { id: 'bruit-brun', name: 'Bruit brun', desc: 'Grave et enveloppant', file: 'bruit-brun.wav' },
   { id: 'vagues', name: 'Vagues', desc: 'Un va-et-vient lent', file: 'vagues.wav' },

@@ -126,6 +126,17 @@ label{display:flex;flex-direction:column;gap:6px;color:var(--muted)}
 input{min-height:50px;padding:0 14px;border-radius:15px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--text);font:inherit}
 input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 ::placeholder{color:#AFB6D5;opacity:1}
+/* Curseur de volume : grosse poignée facile à saisir, partie remplie en couleur (--pct est posé par app.js) */
+.vol-row{display:flex;align-items:center;gap:14px}
+.vol-row output{flex:none;min-width:3.6em;text-align:right;color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:44px;min-height:44px;padding:0;border:0;border-radius:0;background:none;cursor:pointer;--pct:50%}
+input[type=range]:focus{border:0;box-shadow:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--accent) var(--pct),rgba(255,255,255,.28) var(--pct))}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:rgba(255,255,255,.28)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-11px;border:0;border-radius:50%;background:var(--grad);box-shadow:0 2px 14px var(--accent-glow),0 0 0 4px rgba(255,255,255,.10)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 2px 14px var(--accent-glow),0 0 0 4px rgba(255,255,255,.10)}
+.night-vol{align-self:stretch;text-align:left}
 /* Champ de fichier caché, mais que le bouton « Ajouter un de mes sons » peut ouvrir */
 .vh{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;overflow:hidden;pointer-events:none}
 

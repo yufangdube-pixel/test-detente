@@ -5,11 +5,12 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v18`.
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v19`.
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 5 écrans : accueil, choix du son, écran de nuit, numéros d’aide, réglages.
 - 5 sons fabriqués (sans droit d’auteur) + les sons ajoutés par la personne ; fondu d’entrée lent, fondu de sortie ; minuterie.
+- Boucle sans coupure (le son est gardé en mémoire et recollé, voir plus bas) et curseur de volume, dans Réglages et sur l’écran de nuit.
 - 3 thèmes sombres (fond en dégradés doux, lune qui se lève à l’ouverture, cartes translucides, police DM Sans) ; l’écran de nuit s’assombrit tout seul et perd ses lueurs ; mode soir/matin quand l’application est ouverte. Lisibilité mesurée sur ce qui s’affiche vraiment : tous les textes ≥ 8:1.
 - Boutons d’aide : contact de confiance, numéro d’urgence, page des numéros du Québec (911, 988, 811, Jeunesse J’écoute).
 - Filtre sur le nom du contact (mots à caractère sexuel, « inconnu », « quelqu’un »…) et numéros au format `1 (418) 555-0123`, chiffres seulement.
@@ -59,8 +60,11 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 ## À savoir
 
 - Un navigateur ne lance un son qu’après un geste : c’est le bouton « Commencer » qui le fait.
-- Sur iPhone, `audio.volume` est en lecture seule : le fondu passe donc par Web Audio (GainNode).
-- Le fondu d'entrée est exponentiel, pas linéaire : l'oreille entend le volume de façon logarithmique, et un fondu linéaire a l'air de « partir d'un coup ». Durée réglable dans les réglages (30 s par défaut). Constantes en haut de `app.js` : `LEVEL`, `FLOOR`, `FADE_QUIT`, `FADE_END`.
+- Sur iPhone, `audio.volume` est en lecture seule : le fondu et le volume passent donc par Web Audio (GainNode). L’appli demande aussi `navigator.audioSession.type = 'playback'` pour que l’interrupteur « silence » de l’iPhone ne coupe pas le son (Safari 16.4 et plus ; à vérifier sur un vrai iPhone).
+- Le fondu d'entrée est exponentiel, pas linéaire : l'oreille entend le volume de façon logarithmique, et un fondu linéaire a l'air de « partir d'un coup ». Durée réglable dans les réglages (30 s par défaut). Constantes en haut de `app.js` : `FLOOR`, `FADE_QUIT`, `FADE_END`.
+- Volume : un curseur de 5 à 100 % (70 % au départ), dans Réglages et sur l’écran de nuit, qui agit en direct et reste enregistré. Le curseur suit l’oreille (le gain est le carré du pourcentage : `levelOf` dans `app.js`) ; si on le bouge pendant la montée du son, la montée continue vers le nouveau niveau, sans saut. Il s’ajoute aux boutons de volume du téléphone, qu’il ne remplace pas.
+- Boucle sans coupure : une balise `<audio loop>` laisse un petit silence ou un « clic » à chaque tour, surtout sur téléphone. L’appli décode donc le son en mémoire (`decodeAudioData`) et le rejoue avec un `AudioBufferSourceNode` en mode `loop`, qui recolle la fin au début sans blanc. Le décodeur abîme un peu les bords du son : le raccord est donc lissé par un fondu enchaîné, de 20 ms pour les sons intégrés (déjà périodiques) et de 3 s au plus pour un son ajouté par la personne (le son est alors raccourci d’autant). Un son de plus de 120 s (ou de durée inconnue) n’est pas gardé en mémoire : il joue avec `<audio loop>`, et son raccord n’est pas lissé. Si le décodage échoue, l’appli retombe aussi sur `<audio loop>`.
+- « Bruit doux » a été refait en décembre 2026 : plus rond (peu d’aigus), environ 5 dB plus bas à l’oreille que l’ancienne version, 16 s au lieu de 8 s. Les sons intégrés sont de petits fichiers en bruit calculé sur une période exacte (leur fin se raccorde à leur début). Pour les refaire, il faut un petit programme de synthèse (non gardé dans le dépôt).
 - Sons ajoutés par la personne : écran « Changer le son » > « Ajouter un de mes sons ». Les fichiers sont gardés dans l'appareil (IndexedDB), 40 Mo au maximum chacun, jamais envoyés ailleurs. Effacer les données du site les efface aussi.
 - Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème en haut de `style.css` (couleurs pleines, lueurs du fond, verre des cartes, dégradé du bouton, couleurs de la lune). L'écran de nuit est encore plus sombre dans chaque thème et sans lueurs. La lune de l’accueil se lève une fois à l’ouverture et son halo respire très lentement ; sans animation si le téléphone le demande (réglage « réduire les animations »).
 - Police : DM Sans, fichier `dm-sans.woff` (lettres de l’alphabet latin, accents compris, poids 300 à 700). Elle vient avec l’application, aucun appel à un autre site. Pour ajouter une lettre qui manque, il faut refaire le fichier (voir `pyftsubset` de fonttools). Le signe ✓ n’y est pas : le téléphone le dessine avec sa propre police.
@@ -69,7 +73,7 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Filtre des noms (`filtres.js`) : le nom du contact est refusé s’il contient un mot à caractère sexuel ou un mot qui désigne une personne inconnue (« inconnu », « quelqu’un », « personne »…), même avec des accents, des majuscules, des chiffres à la place des lettres (s@lope) ou des lettres espacées (p.u.t.e). Le nom ne peut contenir que des lettres (avec accents : ç, ë, é…), des espaces et le trait d’union (Jean-Pierre) : pas de chiffres, pas de point, d’apostrophe ni de parenthèses. Un chiffre ou un symbole tapé disparaît aussitôt et la fenêtre « Le champ « Nom du contact » est incorrect » s’ouvre ; 30 caractères au plus. Quand un champ est refusé, un message rouge apparaît sous lui et une fenêtre (`<dialog id="popup">`) s’ouvre ; « Corriger » ou Échap la ferme et ramène dans le champ. Le même filtre cache un nom de fichier sonore à caractère sexuel (le son s’appelle alors « Mon son »). **Limite :** une liste de mots ne peut pas savoir qui est une personne « inconnue » ni attraper toutes les façons d’écrire un mot ; de rares vrais prénoms peuvent être refusés (par exemple « Dick »). Pour ajouter ou retirer un mot, modifie les listes `SEXUEL` et `INCONNU` en haut de `filtres.js`.
 - Numéros d’aide (page à part) : 911, 988 (appel ou texto), 811 option 2 (Info-Social) et Jeunesse, J’écoute. Vérifiés en décembre 2026 sur Canada.ca et Québec.ca ; à revérifier de temps en temps. Ce sont des numéros du Québec.
 - Soir et Matin : quand l’application est ouverte, un voile noir l’assombrit à l’heure du soir (jusqu’à 30 % de moins) et elle retrouve sa clarté à l’heure du matin. Elle ne peut pas changer la luminosité du téléphone et ne s’ouvre pas toute seule. L’écran de nuit s’assombrit de lui-même après 30 secondes ; un toucher le réveille un moment.
-- L’audio n’est pas mis en cache hors ligne : l’appli s’ouvre sans réseau, mais le son ne joue pas.
+- L’audio n’est pas mis en cache hors ligne : l’appli s’ouvre sans réseau, mais le son intégré ne joue pas (les sons ajoutés par la personne, eux, sont dans l’appareil et jouent sans réseau).
 
 ## Sécurité
 
@@ -96,7 +100,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v18` devient `detente-v19`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v19` devient `detente-v20`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 
