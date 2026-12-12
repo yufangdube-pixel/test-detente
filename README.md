@@ -13,7 +13,11 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
     manifest.webmanifest  nom, couleurs, icônes (installation)
     icon-192.png          icônes provisoires à remplacer
     icon-512.png
-    bruit-blanc.wav       un bruit blanc de démonstration (8 s en boucle)
+    bruit-doux.wav        les cinq sons intégrés : bruit doux, bruit blanc (blanc-clair.wav),
+    blanc-clair.wav       bruit brun, vagues, pluie douce. Fabriqués par calcul (aucun droit
+    bruit-brun.wav        d'auteur) et faits pour boucler sans coupure.
+    vagues.wav
+    pluie.wav
     README.md             ce fichier
 
 ## Lancer en local
@@ -26,13 +30,17 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 
 - Un navigateur ne lance un son qu’après un geste : c’est le bouton « Commencer » qui le fait.
 - Sur iPhone, `audio.volume` est en lecture seule : le fondu passe donc par Web Audio (GainNode).
+- Le fondu d'entrée est exponentiel, pas linéaire : l'oreille entend le volume de façon logarithmique, et un fondu linéaire a l'air de « partir d'un coup ». Durée réglable dans les réglages (30 s par défaut). Constantes en haut de `app.js` : `LEVEL`, `FLOOR`, `FADE_QUIT`, `FADE_END`.
+- Sons ajoutés par la personne : écran « Changer le son » > « Ajouter un de mes sons ». Les fichiers sont gardés dans l'appareil (IndexedDB), 40 Mo au maximum chacun, jamais envoyés ailleurs. Effacer les données du site les efface aussi.
+- Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème dans `style.css`. L'écran de nuit est encore plus sombre dans chaque thème.
+- Bouton « Appeler » (accueil et écran de nuit) : un simple lien `tel:` vers le contact de confiance saisi dans les réglages. Seuls les chiffres et le « + » sont gardés. L'appli ne compose jamais rien toute seule ; sur iPhone, le téléphone demande une confirmation avant d'appeler.
 - L’audio n’est pas mis en cache hors ligne : l’appli s’ouvre sans réseau, mais le son ne joue pas.
 - Les réglages « Soir » et « Matin » sont seulement enregistrés : ils ne déclenchent rien pour l’instant.
 
 ## Pour la suite
 
 1. Reformuler les textes de l’accueil et de l’écran de nuit qui disent que la lumière baisse toute seule, ou faire réellement baisser la luminosité.
-2. Ajouter d’autres sons libres de droits : mets le fichier à côté des autres et ajoute une ligne dans sounds.js.
+2. Des sons enregistrés (vraie pluie, feu de bois…) en plus des sons fabriqués : mets le fichier à côté des autres et ajoute une ligne dans sounds.js. Vérifie la licence.
 3. Le soir « tout seul » : automatisation du téléphone (Raccourcis iPhone, Routines Android) qui ouvre l’appli.
 4. Cache hors ligne de l’audio.
 5. Icônes définitives, puis tests avec de vrais testeurs.
@@ -49,7 +57,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v3` devient `detente-v4`), sinon les téléphones gardent l’ancienne version.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v4` devient `detente-v5`), sinon les téléphones gardent l’ancienne version.
 
 ## Règles du projet
 

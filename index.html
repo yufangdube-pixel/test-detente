@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="nuit">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<script>/* Applique le thème choisi avant l'affichage, pour éviter un éclair de la mauvaise couleur. */
+try{var t=JSON.parse(localStorage.getItem('detente:v1')||'{}').theme;if(t==='foret'||t==='crepuscule')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <main>
@@ -16,9 +18,12 @@
     <h1>Bonsoir.</h1>
     <p class="muted">Rien à faire ce soir. La lumière baisse toute seule à <span id="evening-label">22:00</span>.</p>
     <div class="card"><span class="muted">Ce soir</span><strong id="current-sound"></strong></div>
+    <p class="muted" id="home-msg" role="status"></p>
     <div class="spacer"></div>
     <button class="btn primary" data-action="start">Commencer</button>
     <button class="btn" data-go="sons">Changer le son</button>
+    <a class="btn help help-contact"></a>
+    <a class="link help-urgence" hidden></a>
     <button class="link" data-go="reglages">Réglages et aide</button>
   </section>
 
@@ -27,8 +32,11 @@
     <h1>Choisis un son</h1>
     <p class="muted">Tu peux changer quand tu veux. Il n’y a pas de mauvais choix.</p>
     <ul id="sound-list"></ul>
+    <button class="btn" id="add-sound" type="button">Ajouter un de mes sons</button>
+    <input id="sound-file" class="vh" type="file" accept="audio/*" multiple tabindex="-1" aria-hidden="true">
+    <p class="muted" id="add-msg" role="status"></p>
     <div class="spacer"></div>
-    <p class="muted">Un proche ou un soignant peut aussi t’offrir un son ou une voix.</p>
+    <p class="muted">Un proche ou un soignant peut aussi t’offrir un son ou une voix : tu l’ajoutes ici. Un son ajouté reste sur ce téléphone, il n’est envoyé nulle part.</p>
   </section>
 
   <section id="nuit" hidden>
@@ -37,6 +45,8 @@
     <h1>Tout est calme.</h1>
     <p class="muted">La lumière s’éteint doucement.</p>
     <div class="spacer"></div>
+    <a class="btn help help-contact"></a>
+    <a class="link help-urgence" hidden></a>
     <button class="link" data-action="stop">Quitter</button>
   </section>
 
@@ -44,13 +54,20 @@
     <button class="link" data-go="accueil">← Retour</button>
     <h1>Réglages</h1>
     <div class="card">
+      <strong>Apparence</strong>
+      <div id="themes" class="themes" role="radiogroup" aria-label="Apparence"></div>
+    </div>
+    <div class="card">
       <strong>Besoin de parler à quelqu’un ?</strong>
-      <label>Mon contact de confiance<input id="contact" type="text" autocomplete="off"></label>
-      <label>Numéro d’urgence local<input id="emergency" type="tel" autocomplete="off"></label>
+      <label>Nom de mon contact de confiance<input id="contact" type="text" autocomplete="off" placeholder="Par exemple : Maman"></label>
+      <label>Son numéro de téléphone<input id="contact-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="418 555 0123"></label>
+      <label>Numéro d’urgence local (facultatif)<input id="emergency" type="tel" inputmode="tel" autocomplete="off"></label>
+      <p class="muted">Avec ces numéros, un bouton « Appeler » apparaît sur l’écran d’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
     </div>
     <label>Soir : la lumière baisse à<input id="evening" type="time"></label>
     <label>Matin : la lumière monte à<input id="morning" type="time"></label>
     <label>Durée du son (minutes)<input id="timer" type="number" min="5" max="180" step="5"></label>
+    <label>Montée du son au début (secondes)<input id="fade" type="number" min="5" max="120" step="5"></label>
     <p class="muted">Tout reste sur cet appareil. Aucune alerte n’est envoyée à personne.</p>
   </section>
 </main>

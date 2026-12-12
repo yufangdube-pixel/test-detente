@@ -1,22 +1,136 @@
-// Détente : tout reste dans l'appareil (localStorage). Aucun réseau, aucun traceur.
+// Détente : tout reste dans l'appareil (localStorage et IndexedDB). Aucun réseau, aucun traceur.
 const KEY = 'detente:v1';
-const DEFAULTS = { sound: SOUNDS[0].id, evening: '22:00', morning: '07:00', timerMin: 45, contact: '', emergency: '' };
+const THEMES = [{ id: 'nuit', name: 'Nuit' }, { id: 'foret', name: 'Forêt' }, { id: 'crepuscule', name: 'Crépuscule' }];
+const DEFAULTS = { sound: SOUNDS[0].id, theme: 'nuit', evening: '22:00', morning: '07:00', timerMin: 45, fadeIn: 30, contact: '', contactTel: '', emergency: '' };
+const LIMITS = { timerMin: [5, 180], fadeIn: [5, 120] };
 const $ = (s) => document.querySelector(s);
 
+// Le son final, le point de départ du fondu et la durée des descentes.
+const LEVEL = 0.8;
+const FLOOR = 0.004;  // le fondu est exponentiel (de FLOOR à LEVEL) : l'oreille perçoit alors un volume qui monte régulièrement
+const FADE_QUIT = 5;  // secondes de descente quand la personne touche « Quitter »
+const FADE_END = 30;  // secondes de descente à la fin de la durée choisie
+
 function load() {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { ...DEFAULTS }; }
+  let s;
+  try { s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { s = { ...DEFAULTS }; }
+  if (!THEMES.some((t) => t.id === s.theme)) s.theme = DEFAULTS.theme;
+  // Un son qui n'existe plus (ancien nom) revient au son par défaut ; les sons de la personne sont vérifiés plus tard.
+  if (!String(s.sound).startsWith('perso-') && !SOUNDS.some((x) => x.id === s.sound)) s.sound = DEFAULTS.sound;
+  return s;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 let state = load();
 
+// --- Apparence : trois thèmes, tous sombres
+function syncBar() {
+  const night = !$('#nuit').hidden;
+  const color = getComputedStyle(document.documentElement).getPropertyValue(night ? '--night' : '--bg').trim();
+  $('meta[name="theme-color"]').setAttribute('content', color);
+}
+function applyTheme() { document.documentElement.dataset.theme = state.theme; syncBar(); }
+function renderThemes() {
+  const box = $('#themes');
+  box.replaceChildren();
+  THEMES.forEach((t) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'theme';
+    b.dataset.theme = t.id; // le bouton s'affiche avec les couleurs de son propre thème
+    b.textContent = t.name;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(t.id === state.theme));
+    b.onclick = () => { state.theme = t.id; save(); applyTheme(); renderThemes(); };
+    box.append(b);
+  });
+}
+
 // --- Navigation : un seul écran visible à la fois
-function show(id) { document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== id)); }
-const currentSound = () => SOUNDS.find((s) => s.id === state.sound) || SOUNDS[0];
+function show(id) {
+  document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== id));
+  syncBar();
+}
+
+// --- Sons ajoutés par la personne : gardés dans l'appareil (IndexedDB), jamais envoyés ailleurs.
+const MAX_MB = 40;
+let custom = []; // [{ id, name, desc, blob, added }]
+let customLoaded = false;
+const allSounds = () => [...SOUNDS, ...custom];
+const currentSound = () => allSounds().find((s) => s.id === state.sound) || SOUNDS[0];
+
+function openDb() {
+  return new Promise((ok, ko) => {
+    const r = indexedDB.open('detente', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('sons', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  });
+}
+async function dbDo(mode, fn) {
+  const d = await openDb();
+  return new Promise((ok, ko) => {
+    const tx = d.transaction('sons', mode);
+    const req = fn(tx.objectStore('sons'));
+    tx.oncomplete = () => { d.close(); ok(req.result); };
+    tx.onerror = tx.onabort = () => { d.close(); ko(tx.error); };
+  });
+}
+async function loadCustom() {
+  try {
+    custom = (await dbDo('readonly', (st) => st.getAll())).sort((a, b) => a.added - b.added);
+    customLoaded = true;
+  } catch { custom = []; }
+}
+// Vérifie que le téléphone sait lire le fichier. Si le navigateur ne répond pas à temps (c'est parfois le cas sur iPhone), on l'accepte.
+function readable(blob) {
+  return new Promise((ok) => {
+    const a = new Audio();
+    const u = URL.createObjectURL(blob);
+    const end = (v) => { clearTimeout(t); a.onloadedmetadata = a.onerror = null; URL.revokeObjectURL(u); ok(v); };
+    const t = setTimeout(() => end(true), 4000);
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => end(true);
+    a.onerror = () => end(false);
+    a.src = u;
+  });
+}
+const say = (msg) => { $('#add-msg').textContent = msg; };
+
+async function addFiles(files) {
+  if (!('indexedDB' in window)) { say('Ce navigateur ne peut pas garder des sons ici (navigation privée ?).'); return; }
+  const added = [], refused = [];
+  for (const f of files) {
+    if (f.size > MAX_MB * 1048576) { refused.push(`${f.name} : trop lourd (${MAX_MB} Mo au maximum)`); continue; }
+    if (!(await readable(f))) { refused.push(`${f.name} : ce format n'est pas lu par ton téléphone`); continue; }
+    const s = {
+      id: 'perso-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Mon son',
+      desc: 'Ajouté par toi',
+      blob: f,
+      added: Date.now(),
+    };
+    try { await dbDo('readwrite', (st) => st.put(s)); custom.push(s); added.push(s); }
+    catch { refused.push(`${f.name} : impossible de le garder (espace plein ou stockage bloqué)`); }
+  }
+  const parts = [];
+  if (added.length === 1) parts.push(`« ${added[0].name} » est ajouté.`);
+  else if (added.length > 1) parts.push(`${added.length} sons ajoutés.`);
+  if (refused.length) parts.push('Non ajouté : ' + refused.join(' ; ') + '.');
+  say(parts.join(' '));
+  renderSounds();
+}
+async function removeCustom(id) {
+  try { await dbDo('readwrite', (st) => st.delete(id)); } catch { say('Impossible de retirer ce son pour le moment.'); return; }
+  custom = custom.filter((s) => s.id !== id);
+  if (state.sound === id) { state.sound = DEFAULTS.sound; save(); }
+  say('Son retiré.');
+  render();
+}
 
 // --- Audio. On passe par Web Audio (GainNode) car sur iPhone audio.volume est en lecture seule : le fondu ne marcherait pas autrement.
 const audio = new Audio();
 audio.loop = true;
-let ctx, gain, stopTimer, pauseTimer, wakeLock, running = false;
+let ctx, gain, stopTimer, pauseTimer, wakeLock, blobUrl, running = false;
 
 function setupAudio() {
   if (ctx) return;
@@ -25,42 +139,57 @@ function setupAudio() {
   gain.gain.value = 0;
   ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
 }
+// Fondu exponentiel : à volume égal de départ et d'arrivée, il sonne bien plus doux qu'un fondu linéaire,
+// qui semble « arriver d'un coup » parce que l'oreille entend le volume de façon logarithmique.
 function fade(target, seconds) {
   const t = ctx.currentTime;
+  const from = Math.max(gain.gain.value, FLOOR);
   gain.gain.cancelScheduledValues(t);
-  gain.gain.setValueAtTime(gain.gain.value, t);
-  gain.gain.linearRampToValueAtTime(target, t + seconds);
+  gain.gain.setValueAtTime(from, t);
+  gain.gain.exponentialRampToValueAtTime(Math.max(target, FLOOR), t + seconds);
+  if (target <= 0) gain.gain.setValueAtTime(0, t + seconds);
 }
 async function lockScreen() {
   try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
 }
 function unlockScreen() { try { wakeLock?.release(); } catch {} wakeLock = null; }
 
-function endSound() {
+function endSound(seconds) {
   clearTimeout(stopTimer);
   clearTimeout(pauseTimer);
-  if (gain) fade(0, 6);
+  if (gain) fade(0, seconds);
   // On garde la minuterie pour pouvoir l'annuler si la personne relance avant la fin du fondu.
-  pauseTimer = setTimeout(() => audio.pause(), 6200);
+  pauseTimer = setTimeout(() => audio.pause(), seconds * 1000 + 300);
+}
+function sourceOf(s) {
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  if (s.blob) { blobUrl = URL.createObjectURL(s.blob); return blobUrl; }
+  return s.file;
 }
 
 // Le premier appui sur le bouton est le geste exigé par le navigateur pour lancer un son.
 async function start() {
   clearTimeout(pauseTimer); // annule l'arrêt différé d'une session précédente
+  $('#home-msg').textContent = '';
   setupAudio();
   await ctx.resume();
-  audio.src = currentSound().file;
-  try { await audio.play(); } catch (e) { console.warn('Son introuvable ou bloqué :', e); }
-  fade(0.8, 8);
+  audio.src = sourceOf(currentSound());
+  try { await audio.play(); }
+  catch (e) {
+    console.warn('Son introuvable ou bloqué :', e);
+    $('#home-msg').textContent = 'Ce son ne peut pas être lu pour le moment. Essaie un autre son.';
+    return;
+  }
+  fade(LEVEL, state.fadeIn);
   running = true;
   clearTimeout(stopTimer);
   // À la fin de la durée : le son s'éteint en fondu, l'écran peut s'éteindre, on reste sur l'écran sombre.
-  stopTimer = setTimeout(() => { endSound(); unlockScreen(); running = false; }, state.timerMin * 60000);
+  stopTimer = setTimeout(() => { endSound(FADE_END); unlockScreen(); running = false; }, state.timerMin * 60000);
   await lockScreen();
   show('nuit');
   tick();
 }
-function stop() { endSound(); unlockScreen(); running = false; show('accueil'); }
+function stop() { endSound(FADE_QUIT); unlockScreen(); running = false; show('accueil'); }
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && running && !wakeLock) lockScreen();
@@ -73,42 +202,110 @@ setInterval(tick, 20000);
 // --- Affichage
 function renderSounds() {
   const ul = $('#sound-list');
-  ul.innerHTML = '';
-  SOUNDS.forEach((s) => {
+  ul.replaceChildren();
+  allSounds().forEach((s) => {
     const li = document.createElement('li');
+    li.className = 'sound';
     const b = document.createElement('button');
     b.className = 'row' + (s.id === state.sound ? ' chosen' : '');
-    b.innerHTML = `<span><strong>${s.name}</strong><small>${s.desc}</small></span><em>${s.id === state.sound ? 'Choisi' : ''}</em>`;
+    const info = document.createElement('span');
+    const name = document.createElement('strong');
+    name.textContent = s.name; // textContent : le nom d'un fichier ajouté n'est jamais lu comme du code
+    const desc = document.createElement('small');
+    desc.textContent = s.desc;
+    info.append(name, desc);
+    const tag = document.createElement('em');
+    tag.textContent = s.id === state.sound ? 'Choisi' : '';
+    b.append(info, tag);
     b.onclick = () => { state.sound = s.id; save(); render(); show('accueil'); };
     li.append(b);
+    if (s.blob) {
+      const r = document.createElement('button');
+      r.type = 'button';
+      r.className = 'link';
+      r.textContent = 'Retirer';
+      r.onclick = () => {
+        if (r.dataset.ask !== '1') { // un deuxième appui confirme, pour éviter un retrait par erreur
+          r.dataset.ask = '1';
+          r.textContent = 'Toucher encore pour retirer';
+          setTimeout(() => { r.dataset.ask = ''; r.textContent = 'Retirer'; }, 4000);
+          return;
+        }
+        removeCustom(s.id);
+      };
+      li.append(r);
+    }
     ul.append(li);
+  });
+}
+// --- Bouton « Appeler » : un lien tel: vers le contact de confiance. C'est la personne qui appuie ; l'appli ne compose rien toute seule.
+// On ne garde que les chiffres et le « + » : le lien ne peut donc jamais contenir autre chose qu'un numéro.
+function dialable(v) {
+  const n = String(v || '').replace(/[^\d+]/g, '');
+  return /^\+?\d{3,}$/.test(n) ? n : '';
+}
+function renderHelp() {
+  const tel = dialable(state.contactTel);
+  const name = String(state.contact || '').trim();
+  document.querySelectorAll('.help-contact').forEach((a) => {
+    if (tel) {
+      a.href = 'tel:' + tel;
+      delete a.dataset.go;
+      a.textContent = name ? `Appeler ${name}` : 'Appeler mon contact de confiance';
+    } else { // pas encore de numéro : le bouton mène aux réglages
+      a.href = '#reglages';
+      a.dataset.go = 'reglages';
+      a.textContent = 'Ajouter un contact de confiance';
+    }
+  });
+  const urg = dialable(state.emergency);
+  document.querySelectorAll('.help-urgence').forEach((a) => {
+    a.hidden = !urg;
+    if (urg) { a.href = 'tel:' + urg; a.textContent = 'Appeler le numéro d’urgence'; }
   });
 }
 function render() {
   $('#current-sound').textContent = currentSound().name;
   $('#evening-label').textContent = state.evening;
   renderSounds();
+  renderHelp();
 }
 
 // --- Réglages : chaque champ est enregistré dès qu'il change
-const fields = { evening: 'evening', morning: 'morning', timer: 'timerMin', contact: 'contact', emergency: 'emergency' };
+const fields = { evening: 'evening', morning: 'morning', timer: 'timerMin', fade: 'fadeIn', contact: 'contact', 'contact-tel': 'contactTel', emergency: 'emergency' };
 for (const [id, key] of Object.entries(fields)) {
   const el = $('#' + id);
   el.value = state[key];
   el.addEventListener('change', () => {
-    state[key] = id === 'timer' ? Math.min(180, Math.max(5, Number(el.value) || DEFAULTS.timerMin)) : el.value;
+    const lim = LIMITS[key];
+    state[key] = lim ? Math.min(lim[1], Math.max(lim[0], Number(el.value) || DEFAULTS[key])) : el.value;
+    if (lim) el.value = state[key];
     save();
     render();
   });
 }
 
+$('#add-sound').addEventListener('click', () => $('#sound-file').click());
+$('#sound-file').addEventListener('change', async (e) => {
+  const files = [...e.target.files];
+  e.target.value = ''; // permet de choisir de nouveau le même fichier
+  if (files.length) await addFiles(files);
+});
+
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-go],[data-action]');
   if (!t) return;
-  if (t.dataset.go) show(t.dataset.go);
+  if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); }
   if (t.dataset.action === 'start') start();
   if (t.dataset.action === 'stop') stop();
 });
 
+applyTheme();
+renderThemes();
 render();
+loadCustom().then(() => {
+  // Un son de la personne qui n'existe plus (données effacées) : retour au son par défaut. Seulement si la lecture a réussi.
+  if (customLoaded && String(state.sound).startsWith('perso-') && !custom.some((s) => s.id === state.sound)) { state.sound = DEFAULTS.sound; save(); }
+  render();
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
