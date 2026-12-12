@@ -65,6 +65,10 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v12` devient `detente-v13`), sinon les téléphones gardent l’ancienne version.
 
+## Licence
+
+Tous droits réservés (fichier `LICENSE`). Le titulaire inscrit pour l'instant est « Détente », le nom provisoire : remplace-le par le nom de la personne ou de l'entreprise qui détient les droits, dans `LICENSE` et dans le pied de page de `index.html`.
+
 ## Règles du projet
 
 - Aucun traceur, aucune publicité, aucun outil d’analyse tiers.
