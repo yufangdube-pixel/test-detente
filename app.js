@@ -19,7 +19,7 @@ function load() {
   if (!String(s.sound).startsWith('perso-') && !SOUNDS.some((x) => x.id === s.sound)) s.sound = DEFAULTS.sound;
   return s;
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch { return false; } }
 let state = load();
 
 // --- Apparence : trois thèmes, tous sombres
@@ -46,8 +46,11 @@ function renderThemes() {
 }
 
 // --- Navigation : un seul écran visible à la fois
+let cur = 'accueil', prev = 'accueil'; // pour que « Retour » ramène à l'écran d'où la personne vient (accueil ou écran de nuit)
 function show(id) {
+  if (id !== cur) { prev = cur; cur = id; }
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== id));
+  if (id !== 'reglages') clearConfirmation();
   syncBar();
   updateVeil();
 }
@@ -321,17 +324,33 @@ function render() {
 
 // --- Réglages : chaque champ est enregistré dès qu'il change
 const fields = { evening: 'evening', morning: 'morning', timer: 'timerMin', fade: 'fadeIn', contact: 'contact', 'contact-tel': 'contactTel', emergency: 'emergency' };
-for (const [id, key] of Object.entries(fields)) {
+function commitField(id, key) {
   const el = $('#' + id);
-  el.value = state[key];
-  el.addEventListener('change', () => {
-    const lim = LIMITS[key];
-    state[key] = lim ? Math.min(lim[1], Math.max(lim[0], Number(el.value) || DEFAULTS[key])) : el.value;
-    if (lim) el.value = state[key];
-    save();
-    render();
-  });
+  const lim = LIMITS[key];
+  state[key] = lim ? Math.min(lim[1], Math.max(lim[0], Number(el.value) || DEFAULTS[key])) : el.value;
+  if (lim) el.value = state[key];
 }
+function clearConfirmation() { $('#validate-msg').textContent = ''; $('#validate-msg').className = 'status'; $('#validate-sum').textContent = ''; }
+for (const [id, key] of Object.entries(fields)) {
+  $('#' + id).value = state[key];
+  $('#' + id).addEventListener('change', () => { commitField(id, key); save(); render(); clearConfirmation(); });
+}
+// Bouton « Valider » : reprend toutes les valeurs, les enregistre, puis RELIT ce qui est vraiment gardé avant d'affirmer que c'est fait.
+$('#validate').addEventListener('click', () => {
+  document.activeElement?.blur?.();
+  for (const [id, key] of Object.entries(fields)) commitField(id, key);
+  save();
+  let kept = false;
+  try { kept = JSON.stringify(JSON.parse(localStorage.getItem(KEY))) === JSON.stringify(state); } catch {}
+  render();
+  const msg = $('#validate-msg');
+  msg.className = 'status ' + (kept ? 'ok' : 'bad');
+  msg.textContent = kept ? '✓ Réglages enregistrés.' : 'Les réglages n’ont pas pu être enregistrés (espace du téléphone plein ou bloqué).';
+  const theme = THEMES.find((t) => t.id === state.theme)?.name;
+  $('#validate-sum').textContent = kept
+    ? `Thème ${theme} · soir ${state.evening} · matin ${state.morning} · son ${state.timerMin} min · montée ${state.fadeIn} s` + (state.contact ? ` · contact ${state.contact}` : '')
+    : '';
+});
 
 $('#add-sound').addEventListener('click', () => $('#sound-file').click());
 $('#sound-file').addEventListener('change', async (e) => {
@@ -343,7 +362,7 @@ $('#sound-file').addEventListener('change', async (e) => {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-go],[data-action]');
   if (!t) return;
-  if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); }
+  if (t.dataset.go) { e.preventDefault(); show(t.dataset.go === 'back' ? prev : t.dataset.go); }
   if (t.dataset.action === 'start') start();
   if (t.dataset.action === 'stop') stop();
 });

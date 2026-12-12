@@ -5,7 +5,7 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Fichiers (tous au même niveau, à la racine du dépôt)
 
-    index.html            4 écrans (accueil, sons, nuit, réglages), un seul visible à la fois
+    index.html            5 écrans (accueil, sons, nuit, réglages, numéros d’aide), un seul visible à la fois
     style.css             trois thèmes sombres (variables CSS)
     theme.js              applique le thème choisi avant l’affichage
     app.js                navigation, audio avec fondu, minuterie, écran allumé, réglages
@@ -63,7 +63,7 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v10` devient `detente-v11`), sinon les téléphones gardent l’ancienne version.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v12` devient `detente-v13`), sinon les téléphones gardent l’ancienne version.
 
 ## Règles du projet
 

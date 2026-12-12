@@ -26,14 +26,21 @@ a[hidden]{display:none}
    pour qu'on le reconnaisse toujours au même endroit et du même coup d'œil. */
 .aide{display:flex;flex-direction:column;gap:8px;margin-top:8px;position:relative;z-index:2}
 /* Voile noir posé sur la page pour l'assombrir (mode soir, écran de nuit). Le bloc d'aide est au-dessus : il reste toujours bien visible. */
-#veil{position:fixed;inset:0;background:#000;opacity:var(--veil,0);pointer-events:none;z-index:1;transition:opacity 1.5s linear}
-/* Liste repliable des numéros d'aide */
-.numeros{display:flex;flex-direction:column;gap:8px}
-.numeros summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:underline;cursor:pointer}
-.numeros[open] summary{margin-bottom:4px}
-.numeros a{display:flex;flex-direction:column;gap:2px;min-height:48px;box-sizing:border-box;padding:12px 16px;margin-top:8px;border-radius:14px;background:var(--card);color:var(--text);text-decoration:none}
-.numeros a small{color:var(--muted);font-size:15px}
+#veil{position:fixed;inset:0;background:#000;opacity:var(--veil,0);pointer-events:none;z-index:1;transition:opacity .5s linear}
+/* Lien vers la page des numéros d'aide : de la même couleur fixe que le bouton « Appeler » */
+.help-more{color:#F2B66D}
+/* Page des numéros d'aide : de grandes cartes bien séparées */
+.nums{gap:14px}
+.num{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:88px;box-sizing:border-box;padding:16px 20px;border-radius:18px;background:var(--card);color:var(--text);text-decoration:none}
+.num strong{display:block;font-size:20px}
+.num small{display:block;margin-top:2px;color:var(--muted);font-size:15px}
+.num em{flex:none;padding:8px 16px;border-radius:20px;border:2px solid #F2B66D;color:#F2B66D;font-style:normal;font-size:16px}
 .copyright{text-align:center;font-size:14px}
+/* Confirmation sous le bouton « Valider » des réglages */
+.status{min-height:1.5em;text-align:center;font-size:18px}
+.status.ok{color:#9FD3A0}
+.status.bad{color:#FF9E8F}
+#validate-sum{text-align:center;font-size:15px}
 .btn.help{border-color:#F2B66D;color:#F2B66D;background:rgba(242,182,109,.1);padding:0 24px}
 #nuit .aide{align-self:stretch}
 ul{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}

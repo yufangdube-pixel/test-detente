@@ -26,13 +26,7 @@
     <div class="aide">
       <a class="btn help help-contact"></a>
       <a class="link help-urgence"></a>
-      <details class="numeros">
-        <summary>Autres numéros d’aide</summary>
-        <a href="tel:988"><span>Appeler le 988</span><small>Écoute en cas de crise de suicide · 24 h sur 24 · aussi par texto</small></a>
-        <a href="tel:811"><span>Appeler le 811, puis choisir l’option 2</span><small>Info-Social : parler à un intervenant psychosocial · 24 h sur 24</small></a>
-        <a href="tel:18006686868"><span>Appeler Jeunesse, J’écoute</span><small>1 800 668-6868 · de 5 à 29 ans · 24 h sur 24 · texto : PARLER au 686868</small></a>
-        <a href="tel:911"><span>Appeler le 911</span><small>Danger immédiat</small></a>
-      </details>
+      <button class="link help-more" data-go="ressources">Autres numéros d’aide</button>
     </div>
     <button class="link" data-go="reglages">Réglages</button>
     <p class="muted copyright">© <span class="year"></span> Détente. Tous droits réservés.</p>
@@ -60,15 +54,24 @@
     <div class="aide">
       <a class="btn help help-contact"></a>
       <a class="link help-urgence"></a>
-      <details class="numeros">
-        <summary>Autres numéros d’aide</summary>
-        <a href="tel:988"><span>Appeler le 988</span><small>Écoute en cas de crise de suicide · 24 h sur 24 · aussi par texto</small></a>
-        <a href="tel:811"><span>Appeler le 811, puis choisir l’option 2</span><small>Info-Social : parler à un intervenant psychosocial · 24 h sur 24</small></a>
-        <a href="tel:18006686868"><span>Appeler Jeunesse, J’écoute</span><small>1 800 668-6868 · de 5 à 29 ans · 24 h sur 24 · texto : PARLER au 686868</small></a>
-        <a href="tel:911"><span>Appeler le 911</span><small>Danger immédiat</small></a>
-      </details>
+      <button class="link help-more" data-go="ressources">Autres numéros d’aide</button>
     </div>
     <button class="link" data-action="stop">Quitter</button>
+  </section>
+
+  <section id="ressources" hidden>
+    <button class="link" data-go="back">← Retour</button>
+    <h1>Autres numéros d’aide</h1>
+    <p class="muted">Des personnes formées répondent, jour et nuit. Touche un numéro pour appeler.</p>
+    <ul class="nums">
+      <li><a class="num" href="tel:911"><span><strong>911</strong><small>Danger immédiat ou urgence médicale</small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="tel:988"><span><strong>988</strong><small>Ligne d’aide en cas de crise de suicide · appel ou texto · 24 h sur 24</small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="tel:811"><span><strong>811, option 2</strong><small>Info-Social : parler à un intervenant psychosocial · 24 h sur 24</small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="tel:18006686868"><span><strong>Jeunesse, J’écoute</strong><small>1 800 668-6868 · de 5 à 29 ans · 24 h sur 24 · texto : PARLER au 686868</small></span><em>Appeler</em></a></li>
+    </ul>
+    <p class="muted">Pour le 811, choisis l’option 2 quand le menu te le demande.</p>
+    <div class="spacer"></div>
+    <p class="muted">Ces numéros sont ceux du Québec. Rien n’est composé tant que tu n’appuies pas toi-même.</p>
   </section>
 
   <section id="reglages" hidden>
@@ -90,6 +93,9 @@
     <p class="muted">Cela ne change pas la luminosité du téléphone, seulement celle de l’application, et seulement quand elle est ouverte. Pour qu’elle s’ouvre toute seule le soir, utilise une automatisation du téléphone (Raccourcis sur iPhone, Routines sur Android).</p>
     <label>Durée du son (minutes)<input id="timer" type="number" min="5" max="180" step="5"></label>
     <label>Montée du son au début (secondes)<input id="fade" type="number" min="5" max="120" step="5"></label>
+    <button class="btn primary" id="validate" type="button">Valider</button>
+    <p class="status" id="validate-msg" role="status"></p>
+    <p class="muted" id="validate-sum"></p>
     <p class="muted">Tout reste sur cet appareil. Aucune alerte n’est envoyée à personne.</p>
   </section>
 </main>
