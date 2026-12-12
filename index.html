@@ -2,12 +2,13 @@
 <html lang="fr" data-theme="nuit">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14182B">
+<meta name="theme-color" content="#0B0F2E">
 <title>Détente</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<link rel="preload" href="dm-sans.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
 </head>
@@ -15,7 +16,8 @@
 <div id="veil" aria-hidden="true"></div>
 <main>
   <section id="accueil">
-    <p class="muted">Détente</p>
+    <div class="moon" aria-hidden="true"></div>
+    <p class="muted brand">Détente</p>
     <h1>Bonsoir.</h1>
     <p class="muted">Rien à faire ce soir. Quand elle est ouverte, l’application s’assombrit à <span id="evening-label">22:00</span>.</p>
     <div class="card"><span class="muted">Ce soir</span><strong id="current-sound"></strong></div>
@@ -88,11 +90,17 @@
       <label>Numéro d’urgence local (facultatif)<input id="emergency" type="tel" inputmode="numeric" autocomplete="off" placeholder="911"><span class="field-msg" id="emergency-msg" role="status"></span></label>
       <p class="muted">Écris le nom d’une personne que tu connais bien, avec des lettres seulement (accents et trait d’union permis, pas de chiffres). Les numéros ont 10 chiffres (Canada et États-Unis) ; pour l’urgence, 3 chiffres comme 911 sont aussi acceptés. Avec ces numéros, un bouton « Appeler » apparaît sur l’écran d’accueil et sur l’écran de nuit. Rien n’est composé ni envoyé tant que tu n’appuies pas toi-même.</p>
     </div>
-    <label>Soir : l’application s’assombrit à<input id="evening" type="time"></label>
-    <label>Matin : elle retrouve sa clarté à<input id="morning" type="time"></label>
-    <p class="muted">Cela ne change pas la luminosité du téléphone, seulement celle de l’application, et seulement quand elle est ouverte. Pour qu’elle s’ouvre toute seule le soir, utilise une automatisation du téléphone (Raccourcis sur iPhone, Routines sur Android).</p>
-    <label>Durée du son (minutes)<input id="timer" type="number" min="5" max="180" step="5"></label>
-    <label>Montée du son au début (secondes)<input id="fade" type="number" min="5" max="120" step="5"></label>
+    <div class="card">
+      <strong>La nuit</strong>
+      <label>Soir : l’application s’assombrit à<input id="evening" type="time"></label>
+      <label>Matin : elle retrouve sa clarté à<input id="morning" type="time"></label>
+      <p class="muted">Cela ne change pas la luminosité du téléphone, seulement celle de l’application, et seulement quand elle est ouverte. Pour qu’elle s’ouvre toute seule le soir, utilise une automatisation du téléphone (Raccourcis sur iPhone, Routines sur Android).</p>
+    </div>
+    <div class="card">
+      <strong>Le son</strong>
+      <label>Durée du son (minutes)<input id="timer" type="number" min="5" max="180" step="5"></label>
+      <label>Montée du son au début (secondes)<input id="fade" type="number" min="5" max="120" step="5"></label>
+    </div>
     <button class="btn primary" id="validate" type="button">Valider</button>
     <p class="status" id="validate-msg" role="status"></p>
     <p class="muted" id="validate-sum"></p>

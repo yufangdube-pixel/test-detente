@@ -5,12 +5,12 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v17`.
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v18`.
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 5 écrans : accueil, choix du son, écran de nuit, numéros d’aide, réglages.
 - 5 sons fabriqués (sans droit d’auteur) + les sons ajoutés par la personne ; fondu d’entrée lent, fondu de sortie ; minuterie.
-- 3 thèmes sombres ; l’écran de nuit s’assombrit tout seul ; mode soir/matin quand l’application est ouverte.
+- 3 thèmes sombres (fond en dégradés doux, lune qui se lève à l’ouverture, cartes translucides, police DM Sans) ; l’écran de nuit s’assombrit tout seul et perd ses lueurs ; mode soir/matin quand l’application est ouverte. Lisibilité mesurée sur ce qui s’affiche vraiment : tous les textes ≥ 8:1.
 - Boutons d’aide : contact de confiance, numéro d’urgence, page des numéros du Québec (911, 988, 811, Jeunesse J’écoute).
 - Filtre sur le nom du contact (mots à caractère sexuel, « inconnu », « quelqu’un »…) et numéros au format `1 (418) 555-0123`, chiffres seulement.
 - Bouton « Valider » qui relit ce qui est vraiment enregistré avant de dire que c’est fait. Quand un champ est mal rempli, une fenêtre le dit (« Certains champs ne sont pas remplis correctement ») et nomme le champ.
@@ -33,6 +33,8 @@ Les vérifications automatiques ont été faites pendant la séance de travail ;
     index.html            5 écrans (accueil, sons, nuit, réglages, numéros d’aide), un seul visible à la fois
     style.css             trois thèmes sombres (variables CSS)
     theme.js              applique le thème choisi avant l’affichage
+    dm-sans.woff          la police DM Sans (lettres accentuées comprises), gardée dans l’appli
+    OFL-DM-Sans.txt       licence de cette police (SIL Open Font License 1.1)
     filtres.js            filtre des noms (mots refusés) et format des numéros de téléphone
     app.js                navigation, audio avec fondu, minuterie, écran allumé, réglages
     sounds.js             liste des sons (ajoute une ligne par son)
@@ -60,7 +62,8 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Sur iPhone, `audio.volume` est en lecture seule : le fondu passe donc par Web Audio (GainNode).
 - Le fondu d'entrée est exponentiel, pas linéaire : l'oreille entend le volume de façon logarithmique, et un fondu linéaire a l'air de « partir d'un coup ». Durée réglable dans les réglages (30 s par défaut). Constantes en haut de `app.js` : `LEVEL`, `FLOOR`, `FADE_QUIT`, `FADE_END`.
 - Sons ajoutés par la personne : écran « Changer le son » > « Ajouter un de mes sons ». Les fichiers sont gardés dans l'appareil (IndexedDB), 40 Mo au maximum chacun, jamais envoyés ailleurs. Effacer les données du site les efface aussi.
-- Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème dans `style.css`. L'écran de nuit est encore plus sombre dans chaque thème.
+- Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème en haut de `style.css` (couleurs pleines, lueurs du fond, verre des cartes, dégradé du bouton, couleurs de la lune). L'écran de nuit est encore plus sombre dans chaque thème et sans lueurs. La lune de l’accueil se lève une fois à l’ouverture et son halo respire très lentement ; sans animation si le téléphone le demande (réglage « réduire les animations »).
+- Police : DM Sans, fichier `dm-sans.woff` (lettres de l’alphabet latin, accents compris, poids 300 à 700). Elle vient avec l’application, aucun appel à un autre site. Pour ajouter une lettre qui manque, il faut refaire le fichier (voir `pyftsubset` de fonttools). Le signe ✓ n’y est pas : le téléphone le dessine avec sa propre police.
 - Boutons d’aide (accueil et écran de nuit), à part du reste et d’une couleur fixe qui ne change pas avec le thème : « Appeler » le contact de confiance, « Appeler le numéro d’urgence », et un lien vers la page des numéros d’aide. Ce sont de simples liens `tel:` : l’appli ne compose jamais rien toute seule ; sur iPhone, le téléphone demande une confirmation avant d’appeler.
 - Numéros de téléphone : Canada et États-Unis seulement. Le champ n’accepte que des chiffres et s’écrit tout seul « 1 (418) 555-0123 » ; il faut 10 chiffres (pour le numéro d’urgence, 3 chiffres comme 911 sont aussi permis). Le lien `tel:` est fabriqué à partir de ces chiffres seulement (`+1` et 10 chiffres), il ne peut rien contenir d’autre. Pour accepter d’autres pays, il faut changer `telDigits`, `fmtTel`, `checkTel` et `dialTel` dans `filtres.js`.
 - Filtre des noms (`filtres.js`) : le nom du contact est refusé s’il contient un mot à caractère sexuel ou un mot qui désigne une personne inconnue (« inconnu », « quelqu’un », « personne »…), même avec des accents, des majuscules, des chiffres à la place des lettres (s@lope) ou des lettres espacées (p.u.t.e). Le nom ne peut contenir que des lettres (avec accents : ç, ë, é…), des espaces et le trait d’union (Jean-Pierre) : pas de chiffres, pas de point, d’apostrophe ni de parenthèses. Un chiffre ou un symbole tapé disparaît aussitôt et la fenêtre « Le champ « Nom du contact » est incorrect » s’ouvre ; 30 caractères au plus. Quand un champ est refusé, un message rouge apparaît sous lui et une fenêtre (`<dialog id="popup">`) s’ouvre ; « Corriger » ou Échap la ferme et ramène dans le champ. Le même filtre cache un nom de fichier sonore à caractère sexuel (le son s’appelle alors « Mon son »). **Limite :** une liste de mots ne peut pas savoir qui est une personne « inconnue » ni attraper toutes les façons d’écrire un mot ; de rares vrais prénoms peuvent être refusés (par exemple « Dick »). Pour ajouter ou retirer un mot, modifie les listes `SEXUEL` et `INCONNU` en haut de `filtres.js`.
@@ -70,7 +73,7 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 
 ## Sécurité
 
-- La page porte une politique de sécurité (CSP, balise `<meta>` dans `index.html`) : seuls les fichiers du site lui-même peuvent s'exécuter ou se charger, rien d'extérieur (`default-src 'none'`). Conséquence : **pas de script ni de style écrit dans le HTML** (`<script>…</script>`, `style="…"`), et toute ressource externe sera bloquée. Mets le code dans un fichier à part.
+- La page porte une politique de sécurité (CSP, balise `<meta>` dans `index.html`) : seuls les fichiers du site lui-même peuvent s'exécuter ou se charger (scripts, styles, images, sons, polices), rien d'extérieur (`default-src 'none'`). Conséquence : **pas de script ni de style écrit dans le HTML** (`<script>…</script>`, `style="…"`), et toute ressource externe sera bloquée. Mets le code dans un fichier à part.
 - Aucune bibliothèque tierce, aucun appel réseau, aucun cookie. Les textes saisis sont toujours affichés avec `textContent`, jamais `innerHTML`.
 - Un nom ou un numéro déjà enregistré qui ne respecte pas les règles (ancienne version, données modifiées à la main) est corrigé ou effacé au chargement.
 
@@ -93,11 +96,11 @@ Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v17` devient `detente-v18`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v18` devient `detente-v19`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 
-Tous droits réservés (fichier `LICENSE`). Le titulaire inscrit est « DIYu » (nom de créateur), dans `LICENSE` et dans le pied de page de `index.html`. « Détente » n'est que le nom provisoire de l'application.
+Tous droits réservés (fichier `LICENSE`). Le titulaire inscrit est « DIYu » (nom de créateur), dans `LICENSE` et dans le pied de page de `index.html`. « Détente » n'est que le nom provisoire de l'application. **Exception :** la police DM Sans (`dm-sans.woff`) n’est pas à DIYu ; elle est sous licence SIL Open Font License 1.1 (texte dans `OFL-DM-Sans.txt`, à garder avec le fichier de police).
 
 ## Règles du projet
 
