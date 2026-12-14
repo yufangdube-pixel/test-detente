@@ -1,11 +1,11 @@
 // Service worker : garde l'application ET ses sons dans le téléphone, pour qu'elle s'ouvre et joue sans réseau.
 importScripts('sounds.js'); // la liste des sons intégrés (SOUNDS)
 // Les noms des caches gardent « detente », l'ancien nom de l'appli : les changer ferait tout retélécharger aux téléphones.
-const CACHE = 'detente-v22';
+const CACHE = 'detente-v23';
 // Les sons sont gardés à part : ils ne sont pas retéléchargés à chaque mise à jour de l'appli.
 // Change ce nom SEULEMENT quand un fichier son change (detente-sons-v2 devient detente-sons-v3).
 const SOUNDS_CACHE = 'detente-sons-v2';
-const FILES = ['./', 'index.html', 'style.css', 'theme.js', 'filtres.js', 'sounds.js', 'app.js', 'dm-sans.woff', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'style.css', 'theme.js', 'filtres.js', 'sounds.js', 'app.js', 'dm-sans.woff', 'manifest.webmanifest', 'favicon-32.png', 'icon-192.png'];
 
 // skipWaiting + claim : une nouvelle version prend la place de l'ancienne dès que possible, sans attendre que tous les onglets soient fermés.
 self.addEventListener('install', (e) => e.waitUntil((async () => {

@@ -5,7 +5,7 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v22` (sons : `detente-sons-v2`).
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v23` (sons : `detente-sons-v2`).
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 7 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages, confidentialité.
@@ -22,16 +22,16 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 - Filtre sur le nom du contact (mots à caractère sexuel, « inconnu », « quelqu’un »…) et numéros au format `1 (418) 555-0123`, chiffres seulement.
 - Bouton « Valider » qui relit ce qui est vraiment enregistré avant de dire que c’est fait. Quand un champ est mal rempli, une fenêtre le dit (« Certains champs ne sont pas remplis correctement ») et nomme le champ.
 - Politique de sécurité de la page (CSP), licence « tous droits réservés » au nom de DIYu.
+- Logo et icônes définitifs (14 décembre 2026) : « la poche de nuit », voir « Le logo » plus bas.
 
 **Pas encore fait**
 1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur. À vérifier aussi : le son continue-t-il avec « Écran éteint » (surtout sur iPhone) ? Les raccourcis Android apparaissent-ils par un appui long sur l’icône ? Les liens texto (`sms:`) ouvrent-ils bien les Messages ?
-2. Les icônes définitives (le nom est choisi : Porte-courage, voir « Le nom » plus bas).
-3. Écrire le texte de consentement pour les testeurs (le guide d’utilisation pour les usagers est écrit).
-4. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
-5. Avant d’enregistrer la marque « Porte-courage » : une recherche complète par un agent de marques.
-6. Tester avec de vrais testeurs, par petits groupes.
+2. Écrire le texte de consentement pour les testeurs (le guide d’utilisation pour les usagers est écrit).
+3. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
+4. Avant d’enregistrer la marque « Porte-courage » : une recherche complète par un agent de marques.
+5. Tester avec de vrais testeurs, par petits groupes.
 
-**Par quoi reprendre :** le point 1 (un test sur ton téléphone), puis le point 2 (les icônes).
+**Par quoi reprendre :** le point 1 (un test sur ton téléphone), puis le point 2 (le consentement des testeurs).
 
 Les vérifications automatiques ont été faites pendant la séance de travail ; elles ne sont pas conservées dans ce dépôt.
 
@@ -47,8 +47,13 @@ Les vérifications automatiques ont été faites pendant la séance de travail ;
     sounds.js             liste des sons (ajoute une ligne par son)
     sw.js                 service worker : garde l’application et ses sons dans le téléphone (hors ligne)
     manifest.webmanifest  nom, couleurs, icônes, raccourcis Android (installation)
-    icon-192.png          icônes provisoires à remplacer
+    logo.svg              le logo, dessin source (1024 x 1024) ; les icônes ci-dessous en sont tirées
+    icon-192.png          icônes à coins arrondis (Android, ordinateur)
     icon-512.png
+    icon-maskable-192.png icônes carrées pleines : Android les découpe lui-même (rond, goutte…)
+    icon-maskable-512.png
+    apple-touch-icon.png  icône de l’écran d’accueil de l’iPhone (180 x 180)
+    favicon-32.png        petite icône de l’onglet du navigateur
     bruit-doux.wav        les cinq sons intégrés : bruit doux, bruit blanc (blanc-clair.wav),
     blanc-clair.wav       bruit brun, vagues, pluie douce. Fabriqués par calcul (aucun droit
     bruit-brun.wav        d'auteur) et faits pour boucler sans coupure.
@@ -107,7 +112,7 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 
 1. Des sons enregistrés (vraie pluie, feu de bois…) en plus des sons fabriqués : mets le fichier à côté des autres et ajoute une ligne dans sounds.js. Vérifie la licence.
 2. Le soir « tout seul » : automatisation du téléphone (Raccourcis iPhone, Routines Android) qui ouvre l’appli.
-3. Icônes définitives, puis tests avec de vrais testeurs.
+3. Tests avec de vrais testeurs, par petits groupes.
 
 ## Le nom
 
@@ -119,9 +124,19 @@ Le nom affiché est dans `index.html` (balise `<title>`, libellé de l’accueil
 - Les caches de `sw.js` (`detente-vNN` et `detente-sons-v2`) : les changer ferait retélécharger les sons.
 - Le dépôt `test-detente` : son nom fait partie de l’adresse du site. Le changer casserait l’appli déjà installée sur les téléphones.
 
+## Le logo
+
+Choisi le 14 décembre 2026 : « la poche de nuit ». Le contour aqua d’une poche cousue et une petite lumière chaude qui en dépasse, sur un fond d’encre. La poche rappelle l’objet compagnon qu’on garde sur soi ; le fond sombre va avec l’appli et n’éblouit pas la nuit.
+
+- Couleurs : encre `#06171B` (fond, jusqu’à `#134550` au centre), aqua `#62CFCB` (contour et coutures), lumière `#FFE7B4` à `#FFFCF2`.
+- Le dessin source est `logo.svg`. Les six PNG en sont tirés au navigateur (Chromium), puis réduits à 256 couleurs pour rester légers (moins de 100 Ko chacun).
+- La poche et la lumière tiennent dans le cercle central de 80 % : Android peut découper l’icône en rond, en goutte ou en carré arrondi sans rien couper.
+- L’iPhone arrondit lui-même `apple-touch-icon.png` : elle est donc carrée et sans transparence.
+- Si tu changes le logo, refais les six PNG avec les mêmes noms et change `CACHE` dans `sw.js`. Un téléphone qui a déjà installé l’appli peut garder l’ancienne icône jusqu’à ce qu’on la réinstalle.
+
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v22` devient `detente-v23`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v23` devient `detente-v24`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 
