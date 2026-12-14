@@ -25,15 +25,15 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 - Logo et icônes définitifs (14 décembre 2026) : « la poche de nuit », voir « Le logo » plus bas.
 - Prototype final (14 décembre 2026) : salutation selon l’heure (« Bonjour » le jour, « Bonsoir » dès 18 h) ; le mot de bienvenue dit aussi que Porte-courage ne remplace pas un soin et qu’en cas de danger, c’est le 911 ; petits écrans (320 px) et texte agrandi : les cartes d’aide passent leur bouton sous le texte, les onglets et les thèmes ne débordent plus, « 24 h sur 24 » et les numéros ne se coupent plus en fin de ligne ; barre d’état de l’iPhone transparente sur le fond sombre.
 - Accessibilité vérifiée avec axe-core (WCAG 2.2 AA et bonnes pratiques) sur les 7 écrans, la fenêtre d’erreur et les 3 thèmes : aucun problème trouvé.
+- Protocole de test d’utilisateur, en Word (« Test utilisateur Porte-courage », hors de ce dépôt) : consentement (14 ans et plus ; parent ou tuteur avant 14 ans), quoi faire si une personne va mal, 8 tâches, questions, grille de notes, synthèse et fiche d’aide.
 
 **Pas encore fait**
 1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur. À vérifier aussi : le son continue-t-il avec « Écran éteint » (surtout sur iPhone) ? Les raccourcis Android apparaissent-ils par un appui long sur l’icône ? Les liens texto (`sms:`) ouvrent-ils bien les Messages ? Sur iPhone, l’heure et la batterie restent-elles lisibles en haut de l’écran ?
-2. Écrire le texte de consentement pour les testeurs (le guide d’utilisation pour les usagers est écrit).
-3. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
-4. Avant d’enregistrer la marque « Porte-courage » : une recherche complète par un agent de marques.
-5. Tester avec de vrais testeurs, par petits groupes.
+2. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », le protocole de test et ses formulaires, et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
+3. Avant d’enregistrer la marque « Porte-courage » : une recherche complète par un agent de marques.
+4. Tester avec de vrais testeurs, par petits groupes, avec le protocole en Word. Ajoute d’abord tes coordonnées dans le formulaire de consentement.
 
-**Par quoi reprendre :** le point 1 (un test sur ton téléphone), puis le point 2 (le consentement des testeurs).
+**Par quoi reprendre :** le point 1 (un test sur ton téléphone), puis le point 4 (les premiers testeurs).
 
 Les vérifications automatiques ont été faites pendant la séance de travail ; elles ne sont pas conservées dans ce dépôt.
 
