@@ -1,11 +1,11 @@
-# Détente (nom provisoire) : version sans dossiers
+# Porte-courage : version sans dossiers
 
 Application web installable (PWA) : un son doux avec fondu, un écran de nuit, un écran « Me calmer maintenant » pour les moments de panique ou de peur, des réglages.
 Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v21` (sons : `detente-sons-v2`).
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v22` (sons : `detente-sons-v2`).
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 7 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages, confidentialité.
@@ -25,13 +25,13 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 
 **Pas encore fait**
 1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur. À vérifier aussi : le son continue-t-il avec « Écran éteint » (surtout sur iPhone) ? Les raccourcis Android apparaissent-ils par un appui long sur l’icône ? Les liens texto (`sms:`) ouvrent-ils bien les Messages ?
-2. Choisir le nom définitif, puis les icônes définitives.
+2. Les icônes définitives (le nom est choisi : Porte-courage, voir « Le nom » plus bas).
 3. Écrire le texte de consentement pour les testeurs (le guide d’utilisation pour les usagers est écrit).
 4. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
-5. Vérifier si le nom choisi est libre (marque, autres applications).
+5. Avant d’enregistrer la marque « Porte-courage » : une recherche complète par un agent de marques.
 6. Tester avec de vrais testeurs, par petits groupes.
 
-**Par quoi reprendre :** le point 1 (un test sur ton téléphone), puis le point 2 (le nom).
+**Par quoi reprendre :** le point 1 (un test sur ton téléphone), puis le point 2 (les icônes).
 
 Les vérifications automatiques ont été faites pendant la séance de travail ; elles ne sont pas conservées dans ce dépôt.
 
@@ -109,23 +109,23 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 2. Le soir « tout seul » : automatisation du téléphone (Raccourcis iPhone, Routines Android) qui ouvre l’appli.
 3. Icônes définitives, puis tests avec de vrais testeurs.
 
-## Changer le nom plus tard
+## Le nom
 
-Le nom « Détente » est provisoire. Pour le remplacer, modifie ces endroits :
+L’application s’appelle **Porte-courage** depuis le 14 décembre 2026 ; « Détente » était un nom provisoire. Vérifié ce jour-là : aucune marque « Porte-courage » dans la base canadienne des marques de commerce, aucune appli de ce nom sur Google Play. À revérifier avant d’enregistrer une marque.
 
-1. `index.html` : la balise `<title>` et le petit libellé en haut de l’écran d’accueil.
-2. `manifest.webmanifest` : `name` et `short_name`.
-3. `sw.js` : la constante `CACHE` (ex. `monnom-v1`).
-4. `app.js` : la constante `KEY` (ex. `monnom:v1`) et le commentaire du haut. Changer `KEY` fait perdre les réglages déjà enregistrés sur les appareils de test.
-5. Ce README, et le nom du dépôt (il apparaît dans l’adresse du site).
+Le nom affiché est dans `index.html` (balise `<title>`, libellé de l’accueil, page Confidentialité) et dans `manifest.webmanifest` (`name` et `short_name`). Les noms internes gardent l’ancien nom, exprès :
+
+- `KEY` dans `app.js` (`detente:v1`) et la base IndexedDB `detente` : les changer effacerait les réglages et les sons ajoutés sur les téléphones de test.
+- Les caches de `sw.js` (`detente-vNN` et `detente-sons-v2`) : les changer ferait retélécharger les sons.
+- Le dépôt `test-detente` : son nom fait partie de l’adresse du site. Le changer casserait l’appli déjà installée sur les téléphones.
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v21` devient `detente-v22`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v22` devient `detente-v23`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 
-Tous droits réservés (fichier `LICENSE`). Le titulaire inscrit est « DIYu » (nom de créateur), dans `LICENSE` et dans le pied de page de `index.html`. « Détente » n'est que le nom provisoire de l'application. **Exception :** la police DM Sans (`dm-sans.woff`) n’est pas à DIYu ; elle est sous licence SIL Open Font License 1.1 (texte dans `OFL-DM-Sans.txt`, à garder avec le fichier de police).
+Tous droits réservés (fichier `LICENSE`). Le titulaire inscrit est « DIYu » (nom de créateur), dans `LICENSE` et dans le pied de page de `index.html`. L’application s’appelle « Porte-courage ». **Exception :** la police DM Sans (`dm-sans.woff`) n’est pas à DIYu ; elle est sous licence SIL Open Font License 1.1 (texte dans `OFL-DM-Sans.txt`, à garder avec le fichier de police).
 
 ## Règles du projet
 

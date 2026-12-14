@@ -1,4 +1,4 @@
-"""Fabrique les cinq sons intégrés de Détente. Chacun est un bruit calculé sur une période exacte
+"""Fabrique les cinq sons intégrés de Porte-courage. Chacun est un bruit calculé sur une période exacte
 (synthèse dans le domaine fréquentiel : la fin se raccorde au début), donc sans droit d'auteur et sans coupure.
 Usage : python3 -I gen_sons.py DOSSIER_SORTIE      (demande numpy ; écrit les cinq .wav dans le dossier)
 Les fichiers du dépôt sortent de ce programme, octet pour octet (graine fixe) : ne change rien ici sans refaire les .wav.

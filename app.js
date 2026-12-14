@@ -1,4 +1,5 @@
-// Détente : tout reste dans l'appareil (localStorage et IndexedDB). Aucun réseau, aucun traceur.
+// Porte-courage : tout reste dans l'appareil (localStorage et IndexedDB). Aucun réseau, aucun traceur.
+// La clé et la base gardent l'ancien nom (« detente ») : ainsi, les réglages et les sons déjà enregistrés restent après le changement de nom.
 const KEY = 'detente:v1';
 const THEMES = [{ id: 'nuit', name: 'Nuit' }, { id: 'foret', name: 'Forêt' }, { id: 'crepuscule', name: 'Crépuscule' }];
 // screen : pendant le son, « veilleuse » (l'écran reste allumé, très faible) ou « eteint » (le téléphone éteint l'écran, le son continue).
@@ -72,6 +73,7 @@ function show(id) {
   cur = id;
   if (id === 'accueil' || id === 'nuit') trail.length = 0;
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== id));
+  if (id !== from) window.scrollTo(0, 0); // un nouvel écran s'ouvre en haut : le 911 reste visible sur la page des numéros, même sur un petit téléphone
   if (id !== 'reglages') { clearConfirmation(); syncFields(); } // ce qui n'a pas été gardé ne reste pas affiché
   if (id === 'calme' && from !== 'calme') enterCalm();
   if (from === 'calme' && id !== 'calme') leaveCalm();
