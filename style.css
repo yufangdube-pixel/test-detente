@@ -44,6 +44,7 @@ main>section{box-sizing:border-box;position:relative;min-height:100dvh;max-width
 main>section[hidden]{display:none}
 #nuit{align-items:center;text-align:center}
 p{margin:0}.muted{color:var(--muted)}.spacer{flex:1}
+.nw{white-space:nowrap} /* « 24 h sur 24 » et les numéros ne se coupent pas en fin de ligne */
 /* Titres : légers et serrés, grands sur l'accueil */
 h1{margin:12px 0 0;font:300 38px/1.1 "DM Sans",system-ui,sans-serif;letter-spacing:-.025em}
 #accueil h1{font-size:60px;line-height:1;letter-spacing:-.032em;margin-top:6px}
@@ -109,7 +110,7 @@ a[hidden]{display:none}
 
 /* Écran « Me calmer » : trois onglets, un seul outil visible à la fois, du gros texte */
 .tabs{display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
-.tabs button{flex:1;min-width:0;min-height:46px;padding:0 4px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.tabs button{flex:1;min-width:0;min-height:46px;padding:0 4px;line-height:1.15;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--bg);font-weight:600}
 .panel{display:flex;flex-direction:column;gap:16px}
 .panel[hidden]{display:none}
@@ -133,11 +134,12 @@ a[hidden]{display:none}
 
 /* Page des numéros d'aide : de grandes cartes bien séparées */
 .nums{gap:14px}
-.num{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:92px;box-sizing:border-box;padding:16px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.11);
+.num{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 16px;min-height:92px;box-sizing:border-box;padding:16px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.11);
   background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--text);text-decoration:none}
 .num strong{display:block;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
 .num small{display:block;margin-top:2px;color:var(--muted);font-size:15px;line-height:1.4}
-.num em{flex:none;padding:9px 18px;border-radius:999px;border:1.5px solid #F2B66D;color:#F2B66D;font-style:normal;font-size:16px;font-weight:500}
+.num>span{flex:1 1 150px;min-width:0} /* écran étroit ou texte agrandi : le bouton passe sous le texte au lieu de le serrer */
+.num em{flex:none;white-space:nowrap;padding:9px 18px;border-radius:999px;border:1.5px solid #F2B66D;color:#F2B66D;font-style:normal;font-size:16px;font-weight:500}
 .copyright{text-align:center;font-size:14px}
 
 /* Confirmation sous le bouton « Valider » des réglages */
@@ -189,7 +191,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radiu
 .vh{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;overflow:hidden;pointer-events:none}
 
 /* Choix du thème : chaque bouton montre un aperçu de son fond */
-.themes{display:flex;gap:10px}
+.themes{display:flex;flex-wrap:wrap;gap:10px}
 .theme{flex:1;min-height:68px;border-radius:20px;border:1px solid rgba(255,255,255,.2);color:var(--text);font:inherit;font-size:16px;font-weight:500;cursor:pointer;
   background:radial-gradient(120% 100% at 15% 0%,var(--glow1),transparent 65%),radial-gradient(100% 90% at 100% 100%,var(--glow2),transparent 65%),var(--bg)}
 .theme[aria-checked="true"]{box-shadow:0 0 0 2px var(--accent),0 8px 24px -10px var(--accent-glow);border-color:var(--accent)}
@@ -198,3 +200,6 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radiu
 /* Pas de mouvement pour qui préfère moins d'animations */
 @media (prefers-reduced-motion:reduce){.moon,.moon::before{animation:none}.btn,.row{transition:none}body::before{transition:none}
   .orb,.orb.in{transform:scale(.8);transition:none !important}} /* le cercle ne bouge pas : le mot et le compte guident la respiration */
+
+/* Petits écrans (320 px de large) et texte agrandi : un peu moins de marge sur les côtés, onglets plus compacts */
+@media (max-width:340px){main>section{padding-left:16px;padding-right:16px}.tabs{gap:4px;padding:4px}.tabs button{font-size:14px;padding:0 2px}}

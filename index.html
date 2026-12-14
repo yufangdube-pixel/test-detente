@@ -5,6 +5,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0F2E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Porte-courage</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -24,11 +27,12 @@
     <div class="card welcome" id="welcome" hidden>
       <strong>Bienvenue</strong>
       <p>Tout reste sur ce téléphone : pas de compte, rien n’est envoyé, personne ne voit ce que tu fais ici.</p>
+      <p>Porte-courage aide à traverser un moment difficile. Il ne remplace pas un soin : en cas de danger, appelle le 911.</p>
       <button class="btn" type="button" id="welcome-ok">J’ai compris</button>
       <button class="link" type="button" data-go="confidentialite">Lire la confidentialité</button>
     </div>
-    <p class="muted">Rien à faire ce soir. Quand elle est ouverte, l’application s’assombrit à <span id="evening-label">22:00</span>.</p>
-    <div class="card"><span class="muted">Ce soir</span><strong id="current-sound"></strong></div>
+    <p class="muted">Rien à faire <span id="home-when">ce soir</span>. Quand elle est ouverte, l’application s’assombrit à <span id="evening-label">22:00</span>.</p>
+    <div class="card"><span class="muted" id="sound-when">Ce soir</span><strong id="current-sound"></strong></div>
     <p class="muted" id="home-msg" role="status"></p>
     <div class="spacer"></div>
     <button class="btn primary" data-action="start">Commencer</button>
@@ -131,24 +135,24 @@
     <p class="muted">Des personnes formées répondent, jour et nuit. Touche un numéro pour appeler.</p>
     <ul class="nums">
       <li><a class="num" href="tel:911"><span><strong>911</strong><small>Danger immédiat ou urgence médicale</small></span><em>Appeler</em></a></li>
-      <li><a class="num" href="tel:988"><span><strong>988</strong><small>Ligne d’aide en cas de crise de suicide · appel ou texto · 24 h sur 24</small></span><em>Appeler</em></a></li>
-      <li><a class="num" href="tel:811"><span><strong>811, option 2</strong><small>Info-Social : parler à un intervenant psychosocial · 24 h sur 24</small></span><em>Appeler</em></a></li>
-      <li><a class="num" href="tel:18006686868"><span><strong>Jeunesse, J’écoute</strong><small>1 800 668-6868 · de 5 à 29 ans · 24 h sur 24 · texto : PARLER au 686868</small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="tel:988"><span><strong>988</strong><small>Ligne d’aide en cas de crise de suicide · appel ou texto · <span class="nw">24 h sur 24</span></small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="tel:811"><span><strong>811, option 2</strong><small>Info-Social : parler à un intervenant psychosocial · <span class="nw">24 h sur 24</span></small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="tel:18006686868"><span><strong>Jeunesse, J’écoute</strong><small><span class="nw">1 800 668-6868</span> · de 5 à 29 ans · <span class="nw">24 h sur 24</span> · texto : PARLER au 686868</small></span><em>Appeler</em></a></li>
     </ul>
     <p class="muted">Au 811, le menu te demande de choisir : option 2 pour parler de ce que tu vis ; option 1 : Info-Santé, une infirmière, pour une question de santé.</p>
 
     <h2 id="ecrire">Écrire plutôt qu’appeler</h2>
     <p class="muted">Quand parler est trop difficile, à cause des voix ou de l’angoisse, tu peux écrire. Une personne formée te répond.</p>
     <ul class="nums">
-      <li><a class="num" href="sms:988"><span><strong>Texto au 988</strong><small>Crise de suicide · 24 h sur 24 · en français</small></span><em>Écrire</em></a></li>
-      <li><a class="num" href="sms:535353"><span><strong>Texto au 535353</strong><small>Prévention du suicide au Québec · 24 h sur 24</small></span><em>Écrire</em></a></li>
-      <li><a class="num" href="https://suicide.ca" target="_blank" rel="noopener noreferrer"><span><strong>Clavarder sur suicide.ca</strong><small>Avec un intervenant · 24 h sur 24 · ouvre le site</small></span><em>Ouvrir</em></a></li>
-      <li><a class="num" href="sms:686868?&amp;body=PARLER"><span><strong>Texto PARLER au 686868</strong><small>Jeunesse, J’écoute · de 5 à 29 ans · 24 h sur 24</small></span><em>Écrire</em></a></li>
+      <li><a class="num" href="sms:988"><span><strong>Texto au 988</strong><small>Crise de suicide · <span class="nw">24 h sur 24</span> · en français</small></span><em>Écrire</em></a></li>
+      <li><a class="num" href="sms:535353"><span><strong>Texto au 535353</strong><small>Prévention du suicide au Québec · <span class="nw">24 h sur 24</span></small></span><em>Écrire</em></a></li>
+      <li><a class="num" href="https://suicide.ca" target="_blank" rel="noopener noreferrer"><span><strong>Clavarder sur suicide.ca</strong><small>Avec un intervenant · <span class="nw">24 h sur 24</span> · ouvre le site</small></span><em>Ouvrir</em></a></li>
+      <li><a class="num" href="sms:686868?&amp;body=PARLER"><span><strong>Texto PARLER au 686868</strong><small>Jeunesse, J’écoute · de 5 à 29 ans · <span class="nw">24 h sur 24</span></small></span><em>Écrire</em></a></li>
     </ul>
 
     <h2>Pour les Autochtones</h2>
     <ul class="nums">
-      <li><a class="num" href="tel:18552423310"><span><strong>Ligne d’écoute d’espoir pour le mieux-être</strong><small>1 855 242-3310 · 24 h sur 24 · en français ou en anglais ; en cri, en ojibwé et en inuktitut sur demande</small></span><em>Appeler</em></a></li>
+      <li><a class="num" href="tel:18552423310"><span><strong>Ligne d’écoute d’espoir pour le mieux-être</strong><small><span class="nw">1 855 242-3310</span> · <span class="nw">24 h sur 24</span> · en français ou en anglais ; en cri, en ojibwé et en inuktitut sur demande</small></span><em>Appeler</em></a></li>
       <li><a class="num" href="https://www.hopeforwellness.ca" target="_blank" rel="noopener noreferrer"><span><strong>Clavarder avec la Ligne d’espoir</strong><small>hopeforwellness.ca · en français ou en anglais · ouvre le site</small></span><em>Ouvrir</em></a></li>
     </ul>
 

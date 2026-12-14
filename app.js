@@ -451,8 +451,19 @@ function eveningFactor(nowMin, eve, mor) {
 // Luminosité de l'écran de nuit, secondes après son ouverture (ou après le dernier toucher).
 function nightFactor(sec) { return sec < NIGHT_HOLD ? 1 : mix(1, NIGHT_MIN, (sec - NIGHT_HOLD) / NIGHT_RAMP); }
 
+// Salutation selon l'heure : « Bonjour » le jour, « Bonsoir » le soir et la nuit (de 18 h à 5 h du matin).
+// Le texte n'est réécrit que s'il change.
+function greet(now = new Date()) {
+  const h = now.getHours(), soir = h >= 18 || h < 5;
+  const set = (sel, txt) => { const el = $(sel); if (el.textContent !== txt) el.textContent = txt; };
+  set('#accueil h1', soir ? 'Bonsoir.' : 'Bonjour.');
+  set('#home-when', soir ? 'ce soir' : 'aujourd’hui');
+  set('#sound-when', soir ? 'Ce soir' : 'Pour ce soir');
+}
+
 let nightSince = 0;
 function updateVeil(now = new Date()) {
+  greet(now);
   let b = eveningFactor(now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60, minutesOf(state.evening), minutesOf(state.morning));
   if (!$('#nuit').hidden) b *= nightFactor(performance.now() / 1000 - nightSince);
   document.documentElement.style.setProperty('--veil', (1 - b).toFixed(3));

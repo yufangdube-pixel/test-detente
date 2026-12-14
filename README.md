@@ -5,7 +5,7 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v23` (sons : `detente-sons-v2`).
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v24` (sons : `detente-sons-v2`).
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 7 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages, confidentialité.
@@ -23,9 +23,11 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 - Bouton « Valider » qui relit ce qui est vraiment enregistré avant de dire que c’est fait. Quand un champ est mal rempli, une fenêtre le dit (« Certains champs ne sont pas remplis correctement ») et nomme le champ.
 - Politique de sécurité de la page (CSP), licence « tous droits réservés » au nom de DIYu.
 - Logo et icônes définitifs (14 décembre 2026) : « la poche de nuit », voir « Le logo » plus bas.
+- Prototype final (14 décembre 2026) : salutation selon l’heure (« Bonjour » le jour, « Bonsoir » dès 18 h) ; le mot de bienvenue dit aussi que Porte-courage ne remplace pas un soin et qu’en cas de danger, c’est le 911 ; petits écrans (320 px) et texte agrandi : les cartes d’aide passent leur bouton sous le texte, les onglets et les thèmes ne débordent plus, « 24 h sur 24 » et les numéros ne se coupent plus en fin de ligne ; barre d’état de l’iPhone transparente sur le fond sombre.
+- Accessibilité vérifiée avec axe-core (WCAG 2.2 AA et bonnes pratiques) sur les 7 écrans, la fenêtre d’erreur et les 3 thèmes : aucun problème trouvé.
 
 **Pas encore fait**
-1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur. À vérifier aussi : le son continue-t-il avec « Écran éteint » (surtout sur iPhone) ? Les raccourcis Android apparaissent-ils par un appui long sur l’icône ? Les liens texto (`sms:`) ouvrent-ils bien les Messages ?
+1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur. À vérifier aussi : le son continue-t-il avec « Écran éteint » (surtout sur iPhone) ? Les raccourcis Android apparaissent-ils par un appui long sur l’icône ? Les liens texto (`sms:`) ouvrent-ils bien les Messages ? Sur iPhone, l’heure et la batterie restent-elles lisibles en haut de l’écran ?
 2. Écrire le texte de consentement pour les testeurs (le guide d’utilisation pour les usagers est écrit).
 3. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
 4. Avant d’enregistrer la marque « Porte-courage » : une recherche complète par un agent de marques.
@@ -83,6 +85,8 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
   - Sources des textes (décembre 2026) : Québec.ca, « Trouble panique » (crises pas dangereuses sur le plan médical ; rester sur place, s’asseoir, respirer lentement) ; fiches d’autosoins C3 et C4 du CIUSSS de la Mauricie-et-du-Centre-du-Québec (« réaction d’alarme du système nerveux », sensations désagréables mais pas dangereuses) ; Rethink Mental Illness, « How do I manage a panic attack? » (laisser passer, expirer plus longtemps, s’ancrer avec 3 choses, quand appeler les secours) ; Mind, « Managing voices » (musique, livres audio, ancrage, objet à tenir). **À faire valider par des cliniciens avant les tests.**
 - Pendant le son (Réglages > La nuit) : « Veilleuse » (par défaut) garde l’écran allumé, très faible (Screen Wake Lock) ; « Écran éteint » laisse le téléphone éteindre l’écran, le son continue. Par défaut « Veilleuse », parce qu’on n’a pas encore vérifié sur iPhone que le son continue écran verrouillé.
 - Fin du son : deux réglages de volume en chaîne dans `app.js` (`gain` pour la montée, le volume et « Quitter » ; `endGain` pour la fin). Au lancement, `scheduleEnd()` inscrit dans le moteur audio la descente de fin (30 s) et l’arrêt du son, à l’heure prévue. Ainsi la fin arrive même si la page est mise en veille (écran éteint), alors que les minuteries JavaScript peuvent être suspendues.
+- Salutation : « Bonjour. » de 5 h à 18 h, « Bonsoir. » de 18 h à 5 h, selon l’heure du téléphone ; « Rien à faire aujourd’hui / ce soir » et la carte « Pour ce soir / Ce soir » suivent. Fonction `greet` dans `app.js`, appelée avec la mise à jour de la luminosité (toutes les 2 s) : la salutation change même si l’appli reste ouverte.
+- iPhone : `apple-mobile-web-app-status-bar-style` vaut `black-translucent`. La barre d’état (heure, batterie) est transparente, en blanc sur le fond sombre ; la page lui laisse sa place avec `env(safe-area-inset-top)`. À vérifier sur un vrai iPhone.
 - Écran de nuit sans horloge : surveiller l’heure la nuit augmente l’inquiétude et allonge l’endormissement ressenti (Tang, Schmidt et Harvey, 2007). Une lueur de veilleuse la remplace.
 - Raccourcis Android : le manifeste déclare `shortcuts` (`./#calme` et `./#ressources`). Un appui long sur l’icône les montre (Chrome et Samsung Internet sur Android ; pas sur iPhone). L’appli lit l’adresse au démarrage et à chaque changement (`openFromHash` dans `app.js`), ouvre l’écran voulu, puis nettoie l’adresse.
 - Écrire plutôt qu’appeler (page des numéros d’aide), vérifié en décembre 2026 : texto au 988 (24 h sur 24, en français, 988.ca) ; texto au 535353 et clavardage sur suicide.ca (24 h sur 24, Québec.ca) ; texto PARLER au 686868 (Jeunesse, J’écoute). Les liens `sms:` ouvrent l’appli Messages ; rien n’est envoyé sans que la personne appuie sur Envoyer.
@@ -136,7 +140,7 @@ Choisi le 14 décembre 2026 : « la poche de nuit ». Le contour aqua d’une po
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v23` devient `detente-v24`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v24` devient `detente-v25`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 
