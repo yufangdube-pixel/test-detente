@@ -10,7 +10,7 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 7 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages, confidentialité.
 - Fiabilité : les 5 sons sont gardés dans le téléphone et jouent sans réseau ; pendant le son, au choix « Veilleuse » (écran allumé, très faible) ou « Écran éteint » (le téléphone éteint l’écran, le son continue) ; la fin du son est réglée d’avance dans le moteur audio, pour qu’elle arrive même si la page s’endort.
-- Raccourcis Android (appui long sur l’icône) : « Me calmer » et « Aide ».
+- Raccourcis Android (appui long sur l’icône) : « Me calmer maintenant » et « Numéros d’aide et texto ».
 - Écran de nuit sans horloge (une lueur de veilleuse à la place). Phrase « Si tu dors beaucoup moins depuis quelques nuits, parles-en à ton équipe soignante » (numéros d’aide et Réglages).
 - Écrire plutôt qu’appeler : texto au 988, texto au 535353, clavardage sur suicide.ca, texto PARLER au 686868 ; Ligne d’écoute d’espoir pour le mieux-être (Autochtones) ; lien vers Mesoutils.ca pour un plan de sécurité.
 - Confidentialité : un mot de bienvenue à la première ouverture, une page « Confidentialité » (lien sur l’accueil) et un bouton « Tout effacer sur ce téléphone ».
@@ -26,7 +26,7 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 **Pas encore fait**
 1. Essayer sur un vrai téléphone : installation sur l’écran d’accueil, bouton « Appeler » (`tel:`), son écran verrouillé, interrupteur silence de l’iPhone, écran qui reste allumé. Rien de cela n’a pu être vérifié depuis l’ordinateur. À vérifier aussi : le son continue-t-il avec « Écran éteint » (surtout sur iPhone) ? Les raccourcis Android apparaissent-ils par un appui long sur l’icône ? Les liens texto (`sms:`) ouvrent-ils bien les Messages ?
 2. Choisir le nom définitif, puis les icônes définitives.
-3. Écrire le texte de consentement et un petit guide pour les proches et les soignants.
+3. Écrire le texte de consentement pour les testeurs (le guide d’utilisation pour les usagers est écrit).
 4. Faire valider par des personnes compétentes : politique de confidentialité (Loi 25), éthique clinique, les textes de « Me calmer maintenant », et la façon de décrire l’application (rester dans le « bien-être », sans promesse médicale : « aide à traverser un moment difficile », jamais « traite les crises de panique » ni « soigne »).
 5. Vérifier si le nom choisi est libre (marque, autres applications).
 6. Tester avec de vrais testeurs, par petits groupes.
@@ -95,7 +95,7 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Filtre des noms (`filtres.js`) : le nom du contact est refusé s’il contient un mot à caractère sexuel ou un mot qui désigne une personne inconnue (« inconnu », « quelqu’un », « personne »…), même avec des accents, des majuscules, des chiffres à la place des lettres (s@lope) ou des lettres espacées (p.u.t.e). Le nom ne peut contenir que des lettres (avec accents : ç, ë, é…), des espaces et le trait d’union (Jean-Pierre) : pas de chiffres, pas de point, d’apostrophe ni de parenthèses. Un chiffre ou un symbole tapé disparaît aussitôt et la fenêtre « Le champ « Nom du contact » est incorrect » s’ouvre ; 30 caractères au plus. Quand un champ est refusé, un message rouge apparaît sous lui et une fenêtre (`<dialog id="popup">`) s’ouvre ; « Corriger » ou Échap la ferme et ramène dans le champ. Le même filtre cache un nom de fichier sonore à caractère sexuel (le son s’appelle alors « Mon son »). **Limite :** une liste de mots ne peut pas savoir qui est une personne « inconnue » ni attraper toutes les façons d’écrire un mot ; de rares vrais prénoms peuvent être refusés (par exemple « Dick »). Pour ajouter ou retirer un mot, modifie les listes `SEXUEL` et `INCONNU` en haut de `filtres.js`.
 - Numéros d’aide (page à part) : 911, 988 (appel ou texto), 811 option 2 (Info-Social) et Jeunesse, J’écoute. Vérifiés en décembre 2026 sur Canada.ca et Québec.ca ; à revérifier de temps en temps. Ce sont des numéros du Québec.
 - Soir et Matin : quand l’application est ouverte, un voile noir l’assombrit à l’heure du soir (jusqu’à 30 % de moins) et elle retrouve sa clarté à l’heure du matin. Elle ne peut pas changer la luminosité du téléphone et ne s’ouvre pas toute seule. L’écran de nuit s’assombrit de lui-même après 30 secondes ; un toucher le réveille un moment.
-- Hors ligne : le service worker garde l’application (cache `detente-vNN`) et les 5 sons (cache `detente-sons-v2`, environ 3,4 Mo, téléchargés une fois). Si un son manque (réseau coupé à l’installation), il est gardé la première fois qu’il joue avec le réseau. Les sons ajoutés par la personne sont dans l’appareil (IndexedDB) et jouent toujours sans réseau. **Si tu changes un fichier son, change aussi `SOUNDS_CACHE` dans `sw.js`** (`detente-sons-v2` devient `detente-sons-v3`), sinon les téléphones gardent l’ancien son.
+- Hors ligne : le service worker garde l’application (cache `detente-vNN`) et les 5 sons (cache `detente-sons-v2`, environ 3,5 Mo, téléchargés une fois). Si un son manque (réseau coupé à l’installation), il est gardé la première fois qu’il joue avec le réseau. Les sons ajoutés par la personne sont dans l’appareil (IndexedDB) et jouent toujours sans réseau. **Si tu changes un fichier son, change aussi `SOUNDS_CACHE` dans `sw.js`** (`detente-sons-v2` devient `detente-sons-v3`), sinon les téléphones gardent l’ancien son.
 
 ## Sécurité
 
@@ -107,8 +107,7 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 
 1. Des sons enregistrés (vraie pluie, feu de bois…) en plus des sons fabriqués : mets le fichier à côté des autres et ajoute une ligne dans sounds.js. Vérifie la licence.
 2. Le soir « tout seul » : automatisation du téléphone (Raccourcis iPhone, Routines Android) qui ouvre l’appli.
-3. Cache hors ligne de l’audio.
-4. Icônes définitives, puis tests avec de vrais testeurs.
+3. Icônes définitives, puis tests avec de vrais testeurs.
 
 ## Changer le nom plus tard
 
