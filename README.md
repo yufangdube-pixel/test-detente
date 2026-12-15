@@ -5,7 +5,7 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v24` (sons : `detente-sons-v2`).
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v25` (sons : `detente-sons-v2`).
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 7 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages, confidentialité.
@@ -17,7 +17,7 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 - « Me calmer maintenant » (depuis l’accueil et l’écran de nuit) : respiration guidée par un cercle (4 s pour inspirer, 6 s pour expirer), « Revenir ici » (ancrage, une consigne à la fois, dont une pour les voix ou les pensées qui font peur), « Comprendre » (le cercle de la panique, comment en sortir, quand appeler le 911), et les boutons d’appel. Marche sans réseau ; rien n’est noté ni enregistré.
 - 5 sons fabriqués (sans droit d’auteur) + les sons ajoutés par la personne ; fondu d’entrée lent, fondu de sortie ; minuterie.
 - Boucle sans coupure (le son est gardé en mémoire et recollé, voir plus bas) et curseur de volume, dans Réglages et sur l’écran de nuit.
-- 3 thèmes sombres (fond en dégradés doux, lune qui se lève à l’ouverture, cartes translucides, police DM Sans) ; l’écran de nuit s’assombrit tout seul et perd ses lueurs ; mode soir/matin quand l’application est ouverte. Lisibilité mesurée sur ce qui s’affiche vraiment : tous les textes ≥ 8:1.
+- 3 thèmes sombres (fond en dégradés doux, logo qui se lève à l’ouverture, cartes translucides, police DM Sans) ; l’écran de nuit s’assombrit tout seul et perd ses lueurs ; mode soir/matin quand l’application est ouverte. Lisibilité mesurée sur ce qui s’affiche vraiment : tous les textes ≥ 8:1.
 - Boutons d’aide : contact de confiance, numéro d’urgence, page des numéros d’aide (911, 988, 811, Jeunesse J’écoute, et les options pour écrire).
 - Filtre sur le nom du contact (mots à caractère sexuel, « inconnu », « quelqu’un »…) et numéros au format `1 (418) 555-0123`, chiffres seulement.
 - Bouton « Valider » qui relit ce qui est vraiment enregistré avant de dire que c’est fait. Quand un champ est mal rempli, une fenêtre le dit (« Certains champs ne sont pas remplis correctement ») et nomme le champ.
@@ -97,7 +97,7 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Boucle sans coupure : une balise `<audio loop>` laisse un petit silence ou un « clic » à chaque tour, surtout sur téléphone. L’appli décode donc le son en mémoire (`decodeAudioData`) et le rejoue avec un `AudioBufferSourceNode` en mode `loop`, qui recolle la fin au début sans blanc. Le décodeur abîme un peu les bords du son : le raccord est donc lissé par un fondu enchaîné, de 20 ms pour les sons intégrés (déjà périodiques) et de 3 s au plus pour un son ajouté par la personne (le son est alors raccourci d’autant). Un son de plus de 120 s (ou de durée inconnue) n’est pas gardé en mémoire : il joue avec `<audio loop>`, et son raccord n’est pas lissé. Si le décodage échoue, l’appli retombe aussi sur `<audio loop>`.
 - « Bruit doux » a été refait en décembre 2026 : plus rond (peu d’aigus), environ 5 dB plus bas à l’oreille que l’ancienne version, 16 s au lieu de 8 s. Les sons intégrés sont de petits fichiers en bruit calculé sur une période exacte (leur fin se raccorde à leur début). Le programme qui les fabrique est `gen_sons.py` (Python avec numpy) : `python3 -I gen_sons.py un-dossier` réécrit les cinq `.wav`, identiques à ceux du dépôt (graine fixe). Il ne sert pas à l’application : il n’est pas dans la liste du service worker.
 - Sons ajoutés par la personne : écran « Changer le son » > « Ajouter un de mes sons ». Les fichiers sont gardés dans l'appareil (IndexedDB), 40 Mo au maximum chacun, jamais envoyés ailleurs. Effacer les données du site les efface aussi.
-- Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème en haut de `style.css` (couleurs pleines, lueurs du fond, verre des cartes, dégradé du bouton, couleurs de la lune). L'écran de nuit est encore plus sombre dans chaque thème et sans lueurs. La lune de l’accueil se lève une fois à l’ouverture et son halo respire très lentement ; sans animation si le téléphone le demande (réglage « réduire les animations »).
+- Trois thèmes, tous sombres (Nuit, Forêt, Crépuscule) : un jeu de variables CSS par thème en haut de `style.css` (couleurs pleines, lueurs du fond, verre des cartes, dégradé du bouton, couleurs des lueurs). L'écran de nuit est encore plus sombre dans chaque thème et sans lueurs. Sur l’accueil, le logo (la poche et sa petite lumière, en SVG dans `index.html`) remplace la lune depuis le 15 décembre 2026 : il garde les couleurs du logo dans les trois thèmes, le corps de la poche prend la couleur du fond, il se lève une fois à l’ouverture et sa lueur respire très lentement ; sans animation si le téléphone le demande (réglage « réduire les animations »).
 - Police : DM Sans, fichier `dm-sans.woff` (lettres de l’alphabet latin, accents compris, poids 300 à 700). Elle vient avec l’application, aucun appel à un autre site. Pour ajouter une lettre qui manque, il faut refaire le fichier (voir `pyftsubset` de fonttools). Le signe ✓ n’y est pas : le téléphone le dessine avec sa propre police.
 - Boutons d’aide (accueil et écran de nuit), à part du reste et d’une couleur fixe qui ne change pas avec le thème : « Appeler » le contact de confiance, « Appeler le numéro d’urgence », et un lien vers la page des numéros d’aide. Ce sont de simples liens `tel:` : l’appli ne compose jamais rien toute seule ; sur iPhone, le téléphone demande une confirmation avant d’appeler.
 - Numéros de téléphone : Canada et États-Unis seulement. Le champ n’accepte que des chiffres et s’écrit tout seul « 1 (418) 555-0123 » ; il faut 10 chiffres (pour le numéro d’urgence, 3 chiffres comme 911 sont aussi permis). Le lien `tel:` est fabriqué à partir de ces chiffres seulement (`+1` et 10 chiffres), il ne peut rien contenir d’autre. Pour accepter d’autres pays, il faut changer `telDigits`, `fmtTel`, `checkTel` et `dialTel` dans `filtres.js`.
@@ -140,7 +140,7 @@ Choisi le 14 décembre 2026 : « la poche de nuit ». Le contour aqua d’une po
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v24` devient `detente-v25`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v25` devient `detente-v26`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 

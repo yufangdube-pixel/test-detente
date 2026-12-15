@@ -21,7 +21,17 @@
 <div id="veil" aria-hidden="true"></div>
 <main>
   <section id="accueil">
-    <div class="moon" aria-hidden="true"></div>
+    <svg class="mark" viewBox="262 240 500 580" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="mark-glow" cx="512" cy="396" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE2A6" stop-opacity=".7"/><stop offset=".4" stop-color="#FFE2A6" stop-opacity=".22"/><stop offset="1" stop-color="#FFE2A6" stop-opacity="0"/></radialGradient>
+        <radialGradient id="mark-light" cx="495" cy="356" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFCF2"/><stop offset="1" stop-color="#FFE7B4"/></radialGradient>
+      </defs>
+      <circle class="mark-glow" cx="512" cy="396" r="300" fill="url(#mark-glow)"/>
+      <circle cx="512" cy="396" r="118" fill="url(#mark-light)"/>
+      <path class="mark-pocket" d="M306 402 L718 402 Q732 402 731 416 L708 664 Q705 695 678 708 L540 778 Q512 791 484 778 L346 708 Q319 695 316 664 L293 416 Q292 402 306 402 Z" stroke="#62CFCB" stroke-width="30" stroke-linejoin="round"/>
+      <path d="M322 460 L702 460" fill="none" stroke="#62CFCB" stroke-width="14" stroke-linecap="round" stroke-dasharray="28 24"/>
+      <path d="M324 494 L344 660 Q347 682 368 692 L512 752 L656 692 Q677 682 680 660 L700 494" fill="none" stroke="#62CFCB" stroke-opacity=".55" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="26 24"/>
+    </svg>
     <p class="muted brand">Porte-courage</p>
     <h1>Bonsoir.</h1>
     <div class="card welcome" id="welcome" hidden>

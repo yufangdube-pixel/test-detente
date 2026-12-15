@@ -66,15 +66,14 @@ h2{margin:18px 0 0;font:400 26px/1.2 "DM Sans",system-ui,sans-serif;letter-spaci
 .choice small{color:var(--muted);font-size:15px}
 .choice[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px -12px var(--accent-glow)}
 
-/* La lune : le seul élément décoratif. Elle se lève une fois à l'ouverture, puis son halo respire très lentement. */
-.moon{position:absolute;z-index:-1;top:calc(34px + env(safe-area-inset-top));right:20px;width:108px;height:108px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle at 33% 28%,var(--moon-hi) 0%,var(--moon-mid) 42%,var(--moon-lo) 100%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
-  animation:moonrise 1.8s cubic-bezier(.2,.7,.2,1) both}
-.moon::before{content:"";position:absolute;inset:-70%;border-radius:50%;z-index:-1;
-  background:radial-gradient(circle,var(--moon-halo) 0%,transparent 62%);animation:halo 10s ease-in-out infinite alternate}
-.moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(10,12,40,0) 38%,rgba(10,12,40,.55) 100%)}
-@keyframes moonrise{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
+/* Le logo (une poche et sa petite lumière) : le seul élément décoratif de l'accueil, toujours aux couleurs du logo.
+   Il se lève une fois à l'ouverture, puis sa lueur respire très lentement. Le corps de la poche prend la couleur du fond
+   du thème : on ne voit que son contour, et la lumière qui en dépasse. */
+.mark{position:absolute;z-index:-1;top:calc(26px + env(safe-area-inset-top));right:22px;width:92px;height:auto;overflow:visible;pointer-events:none;
+  animation:rise 1.8s cubic-bezier(.2,.7,.2,1) both}
+.mark-pocket{fill:var(--bg)}
+.mark-glow{animation:halo 10s ease-in-out infinite alternate}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes halo{from{opacity:.55}to{opacity:1}}
 
 /* Cartes : verre dépoli posé sur le fond */
@@ -198,8 +197,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radiu
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 /* Pas de mouvement pour qui préfère moins d'animations */
-@media (prefers-reduced-motion:reduce){.moon,.moon::before{animation:none}.btn,.row{transition:none}body::before{transition:none}
+@media (prefers-reduced-motion:reduce){.mark,.mark-glow{animation:none}.btn,.row{transition:none}body::before{transition:none}
   .orb,.orb.in{transform:scale(.8);transition:none !important}} /* le cercle ne bouge pas : le mot et le compte guident la respiration */
 
 /* Petits écrans (320 px de large) et texte agrandi : un peu moins de marge sur les côtés, onglets plus compacts */
-@media (max-width:340px){main>section{padding-left:16px;padding-right:16px}.tabs{gap:4px;padding:4px}.tabs button{font-size:14px;padding:0 2px}}
+@media (max-width:340px){main>section{padding-left:16px;padding-right:16px}.mark{width:72px;right:14px}.tabs{gap:4px;padding:4px}.tabs button{font-size:14px;padding:0 2px}}
