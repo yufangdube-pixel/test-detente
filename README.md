@@ -5,7 +5,7 @@ Tout reste sur l’appareil : pas de compte, pas de serveur, pas de traceur.
 
 ## Où j’en suis (note pour reprendre plus tard)
 
-Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v25` (sons : `detente-sons-v2`).
+Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub Pages, branche `main`). Dernière mise à jour du cache : `detente-v26` (sons : `detente-sons-v2`).
 
 **Fait et vérifié sur ordinateur (navigateur simulé)**
 - Les 7 écrans : accueil, choix du son, écran de nuit, « Me calmer maintenant », numéros d’aide, réglages, confidentialité.
@@ -14,7 +14,7 @@ Site de test en ligne : https://yufangdube-pixel.github.io/test-detente/ (GitHub
 - Écran de nuit sans horloge (une lueur de veilleuse à la place). Phrase « Si tu dors beaucoup moins depuis quelques nuits, parles-en à ton équipe soignante » (numéros d’aide et Réglages).
 - Écrire plutôt qu’appeler : texto au 988, texto au 535353, clavardage sur suicide.ca, texto PARLER au 686868 ; Ligne d’écoute d’espoir pour le mieux-être (Autochtones) ; lien vers Mesoutils.ca pour un plan de sécurité.
 - Confidentialité : un mot de bienvenue à la première ouverture, une page « Confidentialité » (lien sur l’accueil) et un bouton « Tout effacer sur ce téléphone ».
-- « Me calmer maintenant » (depuis l’accueil et l’écran de nuit) : respiration guidée par un cercle (4 s pour inspirer, 6 s pour expirer), « Revenir ici » (ancrage, une consigne à la fois, dont une pour les voix ou les pensées qui font peur), « Comprendre » (le cercle de la panique, comment en sortir, quand appeler le 911), et les boutons d’appel. Marche sans réseau ; rien n’est noté ni enregistré.
+- « Me calmer maintenant » (depuis l’accueil et l’écran de nuit) : respiration guidée par un cercle (4 s pour inspirer, 6 s pour expirer au départ ; la personne peut changer le rythme), « Revenir ici » (ancrage, une consigne à la fois, dont une pour les voix ou les pensées qui font peur), « Comprendre » (le cercle de la panique, comment en sortir, quand appeler le 911), et les boutons d’appel. Marche sans réseau ; rien n’est noté ni enregistré.
 - 5 sons fabriqués (sans droit d’auteur) + les sons ajoutés par la personne ; fondu d’entrée lent, fondu de sortie ; minuterie.
 - Boucle sans coupure (le son est gardé en mémoire et recollé, voir plus bas) et curseur de volume, dans Réglages et sur l’écran de nuit.
 - 3 thèmes sombres (fond en dégradés doux, logo qui se lève à l’ouverture, cartes translucides, police DM Sans) ; l’écran de nuit s’assombrit tout seul et perd ses lueurs ; mode soir/matin quand l’application est ouverte. Lisibilité mesurée sur ce qui s’affiche vraiment : tous les textes ≥ 8:1.
@@ -77,7 +77,8 @@ sur un hébergement HTTPS gratuit (GitHub Pages, par exemple).
 - Sur iPhone, `audio.volume` est en lecture seule : le fondu et le volume passent donc par Web Audio (GainNode). L’appli demande aussi `navigator.audioSession.type = 'playback'` pour que l’interrupteur « silence » de l’iPhone ne coupe pas le son (Safari 16.4 et plus ; à vérifier sur un vrai iPhone).
 - Le fondu d'entrée est exponentiel, pas linéaire : l'oreille entend le volume de façon logarithmique, et un fondu linéaire a l'air de « partir d'un coup ». Durée réglable dans les réglages (30 s par défaut). Constantes en haut de `app.js` : `FLOOR`, `FADE_QUIT`, `FADE_END`.
 - « Me calmer maintenant » (section `#calme` de `index.html`, code sous « Écran Me calmer » dans `app.js`) :
-  - **Respirer** : le guide démarre dès l’ouverture, sans bouton à trouver. Le cercle grandit pendant 4 s (« Inspire ») et rapetisse pendant 6 s (« Expire ») ; un compte de secondes s’affiche. Sans retenir son souffle. Si le téléphone demande moins d’animations, le cercle reste immobile et seuls le mot et le compte guident. Durées dans `BREATH`.
+  - **Respirer** : le guide démarre dès l’ouverture, sans bouton à trouver. Le cercle grandit pendant 4 s (« Inspire ») et rapetisse pendant 6 s (« Expire ») ; un compte de secondes s’affiche. Sans retenir son souffle. Si le téléphone demande moins d’animations, le cercle reste immobile et seuls le mot et le compte guident.
+  - **Changer le rythme** (depuis le 16 décembre 2026) : un lien sous le cercle ouvre deux compteurs, − et +. Inspirer de 2 à 8 s, expirer de 3 à 10 s ; l’expiration reste toujours plus longue que l’inspiration (si l’inspiration la rattrape, elle passe à une seconde de plus). Le rythme est gardé tout de suite sur le téléphone (`breathIn`, `breathOut` dans `detente:v1`) et compte dès la seconde suivante. Le réglage est fermé chaque fois qu’on entre dans « Me calmer » : en pleine crise, il n’y a rien à choisir. « Revenir à 4 s et 6 s » remet le rythme de départ ; des valeurs abîmées aussi. Bornes dans `BREATH_IN` et `BREATH_OUT` (`app.js`), à faire valider par un clinicien.
   - **Revenir ici** : six consignes d’ancrage, une à la fois, en gros (pieds sur le sol, 3 choses vues, 3 sons, 3 choses touchées, un objet dans la main, et pour les voix ou les pensées qui font peur : une musique ou une voix aimée, parler à quelqu’un de confiance). Liste dans `STEPS`.
   - **Comprendre** : le cercle de la panique (le corps s’emballe → « il m’arrive quelque chose de grave » → la peur monte → le cœur bat plus vite) et comment en sortir, plus quand appeler le 911 (douleur dans la poitrine qui ne passe pas, cœur très rapide ou irrégulier après la crise, première fois sans être sûr que ce soit de la panique).
   - Un bouton « Écouter » lance le son choisi avec une montée courte (8 s) et ouvre l’écran de nuit. Les boutons d’appel sont aussi sur cet écran. L’écran reste allumé tant que « Me calmer » est ouvert ; rien n’est enregistré.
@@ -140,7 +141,7 @@ Choisi le 14 décembre 2026 : « la poche de nuit ». Le contour aqua d’une po
 
 ## Publier une mise à jour
 
-Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v25` devient `detente-v26`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
+Le service worker garde l’application en cache. Après chaque modification, change la valeur de `CACHE` dans `sw.js` (`detente-v26` devient `detente-v27`), sinon les téléphones gardent l’ancienne version. Si tu ajoutes un fichier à l’application, ajoute-le aussi à la liste `FILES` de `sw.js`.
 
 ## Licence
 

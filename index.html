@@ -103,6 +103,27 @@
       <p class="phase" id="phase" aria-live="polite">Inspire</p>
       <p class="muted count" id="count" aria-hidden="true">1</p>
       <p class="muted">Expire plus longtemps que tu inspires. Si respirer comme ça te dérange, arrête et essaie « Revenir ici ».</p>
+      <button class="link" id="rythme-toggle" type="button" aria-expanded="false" aria-controls="rythme">Changer le rythme</button>
+      <div class="card rythme" id="rythme" hidden>
+        <div class="stepper" role="group" aria-labelledby="in-label">
+          <span id="in-label">Inspirer</span>
+          <span class="ctrl">
+            <button class="step-btn" type="button" data-breath="in" data-d="-1" aria-label="Inspirer une seconde de moins">−</button>
+            <output id="in-val" aria-live="polite">4 s</output>
+            <button class="step-btn" type="button" data-breath="in" data-d="1" aria-label="Inspirer une seconde de plus">+</button>
+          </span>
+        </div>
+        <div class="stepper" role="group" aria-labelledby="out-label">
+          <span id="out-label">Expirer</span>
+          <span class="ctrl">
+            <button class="step-btn" type="button" data-breath="out" data-d="-1" aria-label="Expirer une seconde de moins">−</button>
+            <output id="out-val" aria-live="polite">6 s</output>
+            <button class="step-btn" type="button" data-breath="out" data-d="1" aria-label="Expirer une seconde de plus">+</button>
+          </span>
+        </div>
+        <p class="muted">L’expiration reste toujours plus longue que l’inspiration. Ton rythme est gardé sur ce téléphone.</p>
+        <button class="link" id="rythme-reset" type="button">Revenir à 4 s et 6 s</button>
+      </div>
     </div>
 
     <div class="panel" id="p-ici" role="tabpanel" aria-labelledby="tab-ici" hidden>

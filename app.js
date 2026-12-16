@@ -5,7 +5,9 @@ const THEMES = [{ id: 'nuit', name: 'Nuit' }, { id: 'foret', name: 'Forêt' }, {
 // screen : pendant le son, « veilleuse » (l'écran reste allumé, très faible) ou « eteint » (le téléphone éteint l'écran, le son continue).
 // privacySeen : la personne a fermé le mot de bienvenue sur la confidentialité (il s'affiche à la première ouverture).
 const SCREENS = ['veilleuse', 'eteint'];
-const DEFAULTS = { sound: SOUNDS[0].id, theme: 'nuit', evening: '22:00', morning: '07:00', timerMin: 45, fadeIn: 30, volume: 70, screen: 'veilleuse', privacySeen: false, contact: '', contactTel: '', emergency: '' };
+const DEFAULTS = { sound: SOUNDS[0].id, theme: 'nuit', evening: '22:00', morning: '07:00', timerMin: 45, fadeIn: 30, volume: 70, screen: 'veilleuse', privacySeen: false, contact: '', contactTel: '', emergency: '', breathIn: 4, breathOut: 6 };
+// Rythme de la respiration (« Me calmer maintenant ») : secondes pour inspirer et pour expirer ; l'expiration reste toujours plus longue.
+const BREATH_IN = [2, 8], BREATH_OUT = [3, 10];
 const LIMITS = { timerMin: [5, 180], fadeIn: [5, 120], volume: [5, 100] };
 const $ = (s) => document.querySelector(s);
 
@@ -30,6 +32,11 @@ function load() {
   s.volume = cleanVolume(s.volume);
   if (!SCREENS.includes(s.screen)) s.screen = DEFAULTS.screen;
   s.privacySeen = s.privacySeen === true;
+  // Un rythme hors des bornes, ou une expiration pas plus longue que l'inspiration : on revient à 4 s et 6 s.
+  const bi = s.breathIn, bo = s.breathOut;
+  if (!(Number.isInteger(bi) && Number.isInteger(bo) && bi >= BREATH_IN[0] && bi <= BREATH_IN[1] && bo >= BREATH_OUT[0] && bo <= BREATH_OUT[1] && bo > bi)) {
+    s.breathIn = DEFAULTS.breathIn; s.breathOut = DEFAULTS.breathOut;
+  }
   // Nom et numéros déjà gardés : on les remet au format actuel ; ce qui n'est pas valable est effacé (filtres.js).
   s.contact = Filtres.safeName(s.contact);
   const tel = Filtres.checkTel(s.contactTel, false), urg = Filtres.checkTel(s.emergency, true);
@@ -343,11 +350,12 @@ document.addEventListener('visibilitychange', () => {
 
 // --- Écran « Me calmer » : respirer, revenir ici, comprendre la panique. Rien n'est noté ni enregistré.
 // Contenu tiré de Québec.ca (trouble panique), des fiches d'autosoins des CIUSSS, de Rethink et de Mind (voir README) ; à faire valider par des cliniciens.
-// Respiration : 4 s pour inspirer, 6 s pour expirer (l'expiration plus longue que l'inspiration), sans retenir son souffle.
-const BREATH = [{ word: 'Inspire', sec: 4 }, { word: 'Expire', sec: 6 }];
+// Respiration : 4 s pour inspirer et 6 s pour expirer au départ, sans retenir son souffle. La personne peut changer le rythme
+// (« Changer le rythme ») ; l'expiration reste toujours plus longue que l'inspiration. Un changement compte dès la seconde suivante.
+const breathPhases = () => [{ word: 'Inspire', sec: state.breathIn }, { word: 'Expire', sec: state.breathOut }];
 let breathTimer = null, breathPhase = 0, breathSec = 0, calmLock = false;
 function breathTick() {
-  const ph = BREATH[breathPhase];
+  const ph = breathPhases()[breathPhase];
   if (breathSec === 0) { // début d'une phase : le mot change et le cercle grandit (inspire) ou rapetisse (expire) pendant toute la phase
     $('#phase').textContent = ph.word;
     const orb = $('#orb');
@@ -356,7 +364,7 @@ function breathTick() {
   }
   breathSec++;
   $('#count').textContent = breathSec;
-  if (breathSec >= ph.sec) { breathSec = 0; breathPhase = (breathPhase + 1) % BREATH.length; }
+  if (breathSec >= ph.sec) { breathSec = 0; breathPhase = (breathPhase + 1) % 2; }
   breathTimer = setTimeout(breathTick, 1000);
 }
 function startBreath() {
@@ -369,6 +377,36 @@ function startBreath() {
   breathTick();
 }
 function stopBreath() { clearTimeout(breathTimer); breathTimer = null; }
+
+// « Changer le rythme » : fermé au départ ; − et + changent les secondes, gardées tout de suite sur le téléphone.
+function showRythme() {
+  $('#in-val').textContent = state.breathIn + '\u00a0s';
+  $('#out-val').textContent = state.breathOut + '\u00a0s';
+  document.querySelectorAll('.step-btn').forEach((b) => {
+    const isIn = b.dataset.breath === 'in', v = (isIn ? state.breathIn : state.breathOut) + Number(b.dataset.d);
+    const [lo, hi] = isIn ? BREATH_IN : BREATH_OUT;
+    b.disabled = v < lo || v > hi || (!isIn && v <= state.breathIn);
+  });
+}
+function setRythme(which, d) {
+  if (which === 'in') {
+    state.breathIn = Math.min(BREATH_IN[1], Math.max(BREATH_IN[0], state.breathIn + d));
+    if (state.breathOut <= state.breathIn) state.breathOut = state.breathIn + 1; // l'expiration reste plus longue
+  } else {
+    state.breathOut = Math.min(BREATH_OUT[1], Math.max(BREATH_OUT[0], state.breathIn + 1, state.breathOut + d));
+  }
+  save();
+  showRythme();
+}
+function closeRythme() { $('#rythme').hidden = true; $('#rythme-toggle').setAttribute('aria-expanded', 'false'); }
+$('#rythme-toggle').addEventListener('click', () => {
+  const open = $('#rythme').hidden;
+  $('#rythme').hidden = !open;
+  $('#rythme-toggle').setAttribute('aria-expanded', String(open));
+  if (open) showRythme();
+});
+document.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => setRythme(b.dataset.breath, Number(b.dataset.d))));
+$('#rythme-reset').addEventListener('click', () => { state.breathIn = DEFAULTS.breathIn; state.breathOut = DEFAULTS.breathOut; save(); showRythme(); });
 
 // « Revenir ici » : une consigne à la fois, en gros, sans rien à écrire.
 const STEPS = [
@@ -413,6 +451,7 @@ TABS.forEach((n, i) => {
 });
 // En entrant : la respiration démarre tout de suite (aucun bouton à trouver) et l'écran reste allumé. En sortant : tout s'arrête.
 function enterCalm() {
+  closeRythme(); // en entrant, rien à choisir : le réglage du rythme reste fermé
   showTab('respirer');
   if (!wakeLock) { calmLock = true; lockScreen(); }
 }

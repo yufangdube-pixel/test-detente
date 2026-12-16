@@ -121,6 +121,14 @@ a[hidden]{display:none}
 .orb.in{transform:scale(1)}
 .phase{text-align:center;font:300 44px/1.1 "DM Sans",system-ui,sans-serif;letter-spacing:-.02em}
 .count{text-align:center;font-size:22px;font-variant-numeric:tabular-nums;min-height:1.4em}
+/* Le rythme de la respiration : deux compteurs (− et +), fermés au départ pour qu'il n'y ait rien à choisir en pleine crise. */
+.rythme{gap:14px}
+.stepper{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px} /* écran étroit : les boutons passent sous le mot */
+.stepper>span:first-child{flex:1 1 5em;font-size:17px;font-weight:500}
+.ctrl{display:flex;align-items:center;gap:8px}
+.ctrl output{min-width:64px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.step-btn{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:24px;line-height:1;cursor:pointer}
+.step-btn:disabled{opacity:.35;cursor:default}
 /* « Revenir ici » : une consigne à la fois, en grand */
 .step{min-height:5.4em;font:400 27px/1.3 "DM Sans",system-ui,sans-serif;letter-spacing:-.01em}
 /* Le cercle de la panique : quatre étapes reliées par des flèches */
